@@ -18,6 +18,7 @@ import {
   ExternalLink,
   MapPin,
   Navigation,
+  Download,
 } from "lucide-react";
 import {
   supabase,
@@ -158,6 +159,35 @@ function OrderTrackingContent() {
         : prev
     );
     setSubmittingReview(false);
+  };
+
+  const [downloadingQris, setDownloadingQris] = useState(false);
+
+  const handleDownloadQris = async (url: string, storeName: string) => {
+    setDownloadingQris(true);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Gagal mengunduh gambar");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const ext = blob.type.includes("jpeg")
+        ? "jpg"
+        : blob.type.includes("webp")
+          ? "webp"
+          : "png";
+      const safeName = storeName.replace(/[^a-zA-Z0-9]+/g, "_");
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `QRIS_${safeName}.${ext}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      window.open(url, "_blank", "noopener,noreferrer");
+    } finally {
+      setDownloadingQris(false);
+    }
   };
 
   if (loading) {
@@ -383,15 +413,24 @@ function OrderTrackingContent() {
                         {order.qris_note}
                       </p>
                     )}
-                    <a
-                      href={order.qris_image_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 underline"
-                    >
-                      Buka gambar penuh
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                    <button
+                    type="button"
+                    disabled={downloadingQris}
+                    onClick={() =>
+                      void handleDownloadQris(
+                        order.qris_image_url!,
+                        order.store_name
+                      )
+                    }
+                    className="mt-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 active:scale-95 disabled:opacity-60"
+                  >
+                    {downloadingQris ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    {downloadingQris ? "Mengunduh..." : "Unduh QRIS"}
+                  </button>
                   </div>
                 ) : (
                   <p className="mt-2 rounded-xl bg-white p-2.5 text-[11px] text-stone-500">
