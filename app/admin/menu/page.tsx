@@ -410,7 +410,7 @@ export default function AdminMenuPage() {
         )}
 
         {/* Navigasi Bawah Admin */}
-        <nav className="fixed right-0 bottom-0 left-0 z-30 mx-auto grid max-w-[430px] grid-cols-3 border-t border-stone-200 bg-white py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav className="fixed right-0 bottom-0 left-0 z-30 mx-auto grid max-w-[430px] grid-cols-4 border-t border-stone-200 bg-white py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <Link
             href="/admin/orders"
             className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-stone-400 hover:text-stone-700"
