@@ -12,6 +12,7 @@ import {
   BarChart3,
   Loader2,
   Flame,
+  History,
 } from "lucide-react";
 import {
   supabase,
@@ -430,6 +431,13 @@ export default function AdminMenuPage() {
           >
             <BarChart3 className="h-5 w-5" />
             Rekap
+          </Link>
+          <Link
+            href="/admin/history"
+            className="flex flex-1 flex-col items-center py-2.5 text-[11px] font-medium text-stone-400 hover:text-red-600"
+          >
+            <History className="h-5 w-5" />
+            <span>History</span>
           </Link>
         </nav>
       </div>
