@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   UtensilsCrossed,
   X,
+  ChevronLeft,
   ChevronRight,
   QrCode,
 } from "lucide-react";
@@ -38,6 +39,8 @@ export default function StorefrontClient({
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [logoError, setLogoError] = useState(false);
+  const bestSellerRef = useRef<HTMLDivElement | null>(null);
 
   const items = useCartStore((state) => state.items);
   const storeSlug = useCartStore((state) => state.storeSlug);
@@ -109,6 +112,12 @@ export default function StorefrontClient({
     updateQuantity(last.cartKey, -1);
   };
 
+  const scrollBestSellers = (dir: "left" | "right") => {
+    const el = bestSellerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir === "right" ? 180 : -180, behavior: "smooth" });
+  };
+
   return (
     <div className="min-h-screen bg-stone-100">
       {/* Frame Mobile-First 390–430px terpusat di desktop */}
@@ -116,7 +125,7 @@ export default function StorefrontClient({
         {/* 1. Hero Banner Gradasi Merah + Logo Bulat */}
         <header className="bg-white pb-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
           {/* Banner Gradasi */}
-          <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800 px-4 pt-4">
+          <div className="relative z-0 h-28 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800 px-4 pt-4">
             {/* Aksen lingkaran halus dekoratif */}
             <div className="pointer-events-none absolute -top-10 -right-8 h-36 w-36 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-12 left-10 h-28 w-28 rounded-full bg-red-400/20" />
@@ -153,11 +162,22 @@ export default function StorefrontClient({
             </div>
           </div>
 
-          {/* Info Toko + Logo Bulat Overlap */}
+          {/* Info Toko + Logo Bulat Overlap (z-10 agar tidak terpotong) */}
           <div className="px-4">
-            <div className="flex items-end justify-between gap-3">
-              <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-700 text-white shadow-md ring-4 ring-white">
-                <UtensilsCrossed className="h-7 w-7" />
+            <div className="relative z-10 flex items-end justify-between gap-3">
+              <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white">
+                {!logoError ? (
+                  <img
+                    src="/icon.png"
+                    alt={store.name}
+                    className="h-full w-full object-cover"
+                    onError={() => setLogoError(true)}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-red-600 to-red-700 text-white">
+                    <UtensilsCrossed className="h-7 w-7" />
+                  </div>
+                )}
               </div>
 
               <Link
@@ -215,7 +235,7 @@ export default function StorefrontClient({
           </div>
         </header>
 
-        {/* 2. Menu Terlaris (Horizontal Scroll Snap + Anti-Terpotong) */}
+        {/* 2. Menu Terlaris (Scroll mulus + tombol panah) */}
         {!searchQuery && bestSellers.length > 0 && (
           <section className="mt-4 px-4">
             <div className="mb-2.5 flex items-center justify-between">
@@ -225,17 +245,35 @@ export default function StorefrontClient({
                   Menu Terlaris
                 </h2>
               </div>
-              <span className="text-[11px] font-medium text-stone-400">
-                Geser →
-              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollBestSellers("left")}
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 transition hover:border-red-200 hover:text-red-600 active:scale-95"
+                  aria-label="Geser ke kiri"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollBestSellers("right")}
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-600 transition hover:border-red-200 hover:text-red-600 active:scale-95"
+                  aria-label="Geser ke kanan"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            <div
+              ref={bestSellerRef}
+              className="-mx-4 flex touch-pan-x gap-3 overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {bestSellers.map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedProduct(item)}
-                  className="flex w-40 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white text-left shadow-xs transition hover:border-red-200 active:scale-[0.98]"
+                  className="flex w-40 shrink-0 flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white text-left shadow-xs transition hover:border-red-200 active:scale-[0.98]"
                 >
                   <div className="relative flex h-28 w-full items-center justify-center bg-red-50">
                     {item.image_url ? (
@@ -243,6 +281,7 @@ export default function StorefrontClient({
                         src={item.image_url}
                         alt={item.name}
                         className="h-full w-full object-cover"
+                        draggable={false}
                       />
                     ) : (
                       <UtensilsCrossed className="h-7 w-7 text-red-300" />
@@ -268,7 +307,7 @@ export default function StorefrontClient({
 
         {/* 3. StickyCategoryTabs */}
         <nav className="sticky top-0 z-20 mt-3 border-b border-stone-200/70 bg-stone-50/95 px-4 py-2.5 backdrop-blur-sm">
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+          <div className="-mx-4 flex touch-pan-x gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setActiveCategoryId("all")}
