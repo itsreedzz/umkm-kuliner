@@ -24,6 +24,7 @@ import {
   type SelectedVariant,
 } from "@/lib/supabase";
 import { useCartStore } from "@/store/useCartStore";
+import CustomerBottomNav from "@/components/storefront/CustomerBottomNav";
 
 interface StorefrontClientProps {
   store: Store;
@@ -121,48 +122,33 @@ export default function StorefrontClient({
   return (
     <div className="min-h-screen bg-stone-100">
       {/* Frame Mobile-First 390–430px terpusat di desktop */}
-      <div className="relative mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-32 shadow-sm">
+      <div className="relative mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-40 shadow-sm">
         {/* 1. Hero Banner Gradasi Merah + Logo Bulat */}
         <header className="bg-white pb-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
           {/* Banner Gradasi */}
-          <div className="relative z-0 h-28 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800 px-4 pt-4">
+          <div className="relative z-0 h-28 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800">
             {/* Aksen lingkaran halus dekoratif */}
             <div className="pointer-events-none absolute -top-10 -right-8 h-36 w-36 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-12 left-10 h-28 w-28 rounded-full bg-red-400/20" />
 
-            <div className="relative z-10 flex items-center justify-between">
+            {/* Badge setengah tabung menempel di pinggir kiri */}
+            <span
+              className={`absolute top-4 left-0 z-10 inline-flex items-center gap-1.5 rounded-r-full bg-white py-1.5 pr-4 pl-3 text-xs font-extrabold tracking-wide shadow-md ${
+                store.is_open ? "text-emerald-600" : "text-red-600"
+              }`}
+            >
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm ${
+                className={`h-2 w-2 rounded-full ${
                   store.is_open
-                    ? "bg-white/95 text-emerald-700"
-                    : "bg-white/95 text-red-700"
+                    ? "animate-pulse bg-emerald-500"
+                    : "bg-red-600"
                 }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    store.is_open ? "bg-emerald-500" : "bg-red-600"
-                  }`}
-                />
-                {store.is_open ? "Buka Sekarang" : "Tutup Sementara"}
-              </span>
-
-              <Link
-                href={`/${store.slug}/order`}
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-sm transition hover:bg-white active:scale-95"
-                aria-label="Pesanan Saya"
-                title="Pesanan Saya"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                {totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                    {totalItems}
-                  </span>
-                )}
-              </Link>
-            </div>
+              />
+              {store.is_open ? "Open!!" : "Close!!"}
+            </span>
           </div>
 
-          {/* Info Toko + Logo Bulat Overlap (z-10 agar tidak terpotong) */}
+          {/* Info Toko + Logo Bulat Overlap */}
           <div className="px-4">
             <div className="relative z-10 flex items-end justify-between gap-3">
               <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white">
@@ -368,17 +354,17 @@ export default function StorefrontClient({
           )}
         </main>
 
-        {/* 5. FloatingCartBar */}
+        {/* 5. FloatingCartBar (di atas CustomerBottomNav) */}
         {totalItems > 0 && (
-          <div className="pointer-events-none fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[430px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="pointer-events-none fixed right-0 bottom-[68px] left-0 z-30 mx-auto max-w-[430px] px-4 pb-2">
             <Link
               href={`/${store.slug}/checkout`}
-              className="pointer-events-auto flex items-center justify-between rounded-2xl bg-gradient-to-r from-red-600 to-red-700 px-4 py-3.5 text-white shadow-xl shadow-red-600/30 ring-1 ring-white/15 transition hover:from-red-700 hover:to-red-800 active:scale-[0.98]"
+              className="pointer-events-auto flex items-center justify-between rounded-2xl bg-gradient-to-r from-red-600 to-red-700 px-4 py-3 text-white shadow-xl shadow-red-600/30 ring-1 ring-white/15 transition hover:from-red-700 hover:to-red-800 active:scale-[0.98]"
             >
               <div className="flex items-center gap-3">
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
-                  <ShoppingBag className="h-5 w-5" />
-                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold text-red-600 shadow-xs">
+                <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
+                  <ShoppingBag className="h-4 w-4" />
+                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-red-600 shadow-xs">
                     {totalItems}
                   </span>
                 </div>
@@ -397,7 +383,10 @@ export default function StorefrontClient({
           </div>
         )}
 
-        {/* 6. VariantBottomSheet */}
+        {/* 6. CustomerBottomNav */}
+        <CustomerBottomNav slug={store.slug} active="menu" />
+
+        {/* 7. VariantBottomSheet */}
         {selectedProduct && (
           <VariantBottomSheet
             store={store}
