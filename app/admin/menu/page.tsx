@@ -165,7 +165,7 @@ export default function AdminMenuPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-red-500" />
       </div>
     );
   }
@@ -187,7 +187,7 @@ export default function AdminMenuPage() {
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600"
+              className="inline-flex items-center gap-1 rounded-xl bg-red-500 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-red-600"
             >
               <Plus className="h-4 w-4" />
               Menu Baru
@@ -201,7 +201,7 @@ export default function AdminMenuPage() {
               onClick={() => setActiveCatId("all")}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
                 activeCatId === "all"
-                  ? "bg-orange-500 text-white"
+                  ? "bg-red-500 text-white"
                   : "border border-stone-200 bg-white text-stone-600"
               }`}
             >
@@ -214,7 +214,7 @@ export default function AdminMenuPage() {
                 onClick={() => setActiveCatId(cat.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
                   activeCatId === cat.id
-                    ? "bg-orange-500 text-white"
+                    ? "bg-red-500 text-white"
                     : "border border-stone-200 bg-white text-stone-600"
                 }`}
               >
@@ -251,10 +251,10 @@ export default function AdminMenuPage() {
                       {product.name}
                     </p>
                     {product.is_best_seller && (
-                      <Flame className="h-3.5 w-3.5 shrink-0 text-orange-500" />
+                      <Flame className="h-3.5 w-3.5 shrink-0 text-red-500" />
                     )}
                   </div>
-                  <p className="text-xs font-semibold text-orange-600">
+                  <p className="text-xs font-semibold text-red-600">
                     {formatRupiah(product.price)}
                   </p>
                 </div>
@@ -324,7 +324,7 @@ export default function AdminMenuPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Contoh: Nasi Goreng Kampung"
-                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-red-500 focus:bg-white"
                 />
               </div>
 
@@ -336,7 +336,7 @@ export default function AdminMenuPage() {
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-2.5 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                    className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-2.5 text-sm outline-none focus:border-red-500 focus:bg-white"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -356,7 +356,7 @@ export default function AdminMenuPage() {
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="20000"
-                    className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                    className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-red-500 focus:bg-white"
                   />
                 </div>
               </div>
@@ -370,7 +370,7 @@ export default function AdminMenuPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Bahan utama atau ukuran porsi..."
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                  className="w-full rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-xs outline-none focus:border-red-500 focus:bg-white"
                 />
               </div>
 
@@ -383,7 +383,7 @@ export default function AdminMenuPage() {
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://..."
-                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-red-500 focus:bg-white"
                 />
               </div>
 
@@ -392,7 +392,7 @@ export default function AdminMenuPage() {
                   type="checkbox"
                   checked={isBestSeller}
                   onChange={(e) => setIsBestSeller(e.target.checked)}
-                  className="h-4 w-4 rounded accent-orange-500"
+                  className="h-4 w-4 rounded accent-red-500"
                 />
                 Tandai sebagai Menu Terlaris
               </label>
@@ -400,7 +400,7 @@ export default function AdminMenuPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full rounded-xl bg-orange-500 py-3 text-sm font-bold text-white hover:bg-orange-600 disabled:bg-stone-300"
+                className="w-full rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
               >
                 {saving ? "Menyimpan..." : "Simpan Menu"}
               </button>
@@ -419,7 +419,7 @@ export default function AdminMenuPage() {
           </Link>
           <Link
             href="/admin/menu"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-orange-600"
+            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-red-600"
           >
             <UtensilsCrossed className="h-5 w-5" />
             Menu

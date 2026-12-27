@@ -163,7 +163,7 @@ function OrderTrackingContent() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-red-500" />
       </div>
     );
   }
@@ -181,7 +181,7 @@ function OrderTrackingContent() {
           </p>
           <Link
             href={`/${slug}`}
-            className="mt-5 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white"
+            className="mt-5 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white"
           >
             Kembali ke Menu
           </Link>
@@ -231,7 +231,7 @@ function OrderTrackingContent() {
               <h1 className="text-base font-bold text-stone-900">
                 Status Pesanan
               </h1>
-              <p className="text-xs font-medium text-orange-600">
+              <p className="text-xs font-medium text-red-600">
                 {order.invoice_number}
               </p>
             </div>
@@ -285,7 +285,7 @@ function OrderTrackingContent() {
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
                           active
-                            ? "bg-orange-500 text-white shadow-sm"
+                            ? "bg-red-500 text-white shadow-sm"
                             : "bg-stone-100 text-stone-400"
                         }`}
                       >
@@ -357,8 +357,8 @@ function OrderTrackingContent() {
           {order.payment_method === "qris" &&
             order.payment_status === "unpaid" &&
             !isCancelled && (
-              <section className="rounded-2xl border border-orange-200 bg-orange-50/60 p-4 text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-white">
+              <section className="rounded-2xl border border-red-200 bg-red-50/60 p-4 text-center">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-red-500 text-white">
                   <QrCode className="h-5 w-5" />
                 </div>
                 <h2 className="mt-2 text-sm font-bold text-stone-900">
@@ -366,7 +366,7 @@ function OrderTrackingContent() {
                 </h2>
                 <p className="mt-0.5 text-xs text-stone-600">
                   Total bayar:{" "}
-                  <strong className="text-orange-700">
+                  <strong className="text-red-700">
                     {formatRupiah(order.total_amount)}
                   </strong>
                 </p>
@@ -387,7 +387,7 @@ function OrderTrackingContent() {
                       href={order.qris_image_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-orange-600 underline"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 underline"
                     >
                       Buka gambar penuh
                       <ExternalLink className="h-3 w-3" />
@@ -469,13 +469,13 @@ function OrderTrackingContent() {
                     value={reviewMsg}
                     onChange={(e) => setReviewMsg(e.target.value)}
                     placeholder="Tulis pesan atau masukan untuk toko (opsional)..."
-                    className="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs text-stone-900 outline-none focus:border-orange-500"
+                    className="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs text-stone-900 outline-none focus:border-red-500"
                   />
 
                   <button
                     type="submit"
                     disabled={submittingReview}
-                    className="w-full rounded-xl bg-orange-500 py-2.5 text-xs font-bold text-white hover:bg-orange-600 disabled:bg-stone-300"
+                    className="w-full rounded-xl bg-red-500 py-2.5 text-xs font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
                   >
                     {submittingReview ? "Mengirim..." : "Kirim Rating & Pesan"}
                   </button>
@@ -544,7 +544,7 @@ function OrderTrackingContent() {
               )}
               <div className="flex justify-between pt-1.5 text-sm font-bold text-stone-900">
                 <span>Total</span>
-                <span className="text-orange-600">
+                <span className="text-red-600">
                   {formatRupiah(order.total_amount)}
                 </span>
               </div>
@@ -578,7 +578,7 @@ export default function OrderTrackingPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-stone-100">
-          <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-red-500" />
         </div>
       }
     >

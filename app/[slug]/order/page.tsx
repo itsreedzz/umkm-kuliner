@@ -158,7 +158,7 @@ function CustomerOrdersContent() {
                 onClick={handleGoogleLogin}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white py-2.5 text-xs font-bold text-stone-800 shadow-2xs hover:bg-stone-50"
               >
-                <LogIn className="h-4 w-4 text-orange-500" />
+                <LogIn className="h-4 w-4 text-red-500" />
                 Lanjutkan dengan Google
               </button>
             </div>
@@ -171,7 +171,7 @@ function CustomerOrdersContent() {
               onClick={() => setTab("active")}
               className={`rounded-lg py-2 text-xs font-bold transition ${
                 tab === "active"
-                  ? "bg-white text-orange-600 shadow-xs"
+                  ? "bg-white text-red-600 shadow-xs"
                   : "text-stone-600"
               }`}
             >
@@ -192,7 +192,7 @@ function CustomerOrdersContent() {
 
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+              <Loader2 className="h-6 w-6 animate-spin text-red-500" />
             </div>
           ) : list.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 bg-white py-12 text-center">
@@ -202,7 +202,7 @@ function CustomerOrdersContent() {
               </p>
               <Link
                 href={`/${slug}/order`}
-                className="mt-4 inline-block rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-white"
+                className="mt-4 inline-block rounded-xl bg-red-500 px-4 py-2 text-xs font-bold text-white"
               >
                 Mulai Pesan
               </Link>
@@ -213,11 +213,11 @@ function CustomerOrdersContent() {
                 <Link
                   key={order.invoice_number}
                   href={`/${slug}/order/${order.invoice_number}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 transition hover:border-orange-300"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 transition hover:border-red-300"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-orange-600">
+                      <p className="text-xs font-bold text-red-600">
                         {order.invoice_number}
                       </p>
                       <span
@@ -234,7 +234,7 @@ function CustomerOrdersContent() {
                       {order.order_status === "completed" ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       ) : (
-                        <Clock className="h-3.5 w-3.5 text-orange-500" />
+                        <Clock className="h-3.5 w-3.5 text-red-500" />
                       )}
                       {STATUS_LABEL[order.order_status]}
                       {order.rating && (
@@ -263,7 +263,7 @@ export default function CustomerOrdersPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-stone-100">
-          <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-red-500" />
         </div>
       }
     >

@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/warung-makan-berkah",
     display: "standalone",
     background_color: "#fafaf9",
-    theme_color: "#f97316",
+    theme_color: "#dc2626",
     orientation: "portrait",
     icons: [
       {

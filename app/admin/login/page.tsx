@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
   if (checkingSession) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-red-500" />
       </div>
     );
   }
@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-stone-100">
       <div className="mx-auto flex min-h-screen max-w-[430px] flex-col justify-center bg-stone-50 px-5 py-10 shadow-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-md shadow-orange-500/25">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500 text-white shadow-md shadow-red-500/25">
             <UtensilsCrossed className="h-7 w-7" />
           </div>
           <h1 className="mt-4 text-xl font-bold tracking-tight text-stone-900">
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@warung.com"
-              className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+              className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
             />
           </div>
 
@@ -109,14 +109,14 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+              className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.99] disabled:bg-stone-300"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:bg-stone-300"
           >
             {submitting ? (
               <>
@@ -130,7 +130,7 @@ export default function AdminLoginPage() {
               </>
             )}
           </button>
-          
+
           <button
             type="button"
             onClick={() =>

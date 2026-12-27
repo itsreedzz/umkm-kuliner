@@ -176,7 +176,7 @@ export default function AdminReportsPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-red-500" />
       </div>
     );
   }
@@ -193,8 +193,8 @@ export default function AdminReportsPage() {
 
         <main className="space-y-4 p-4">
           {/* Kartu Omzet Hari Ini */}
-          <section className="rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-4 text-white shadow-md shadow-orange-500/20">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-orange-100">
+          <section className="rounded-2xl bg-gradient-to-br from-red-500 to-red-600 p-4 text-white shadow-md shadow-red-500/20">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-red-100">
               <TrendingUp className="h-4 w-4" />
               Omzet Hari Ini
             </div>
@@ -203,13 +203,13 @@ export default function AdminReportsPage() {
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/20 pt-3 text-xs">
               <div>
-                <p className="text-orange-100">Sudah Lunas</p>
+                <p className="text-red-100">Sudah Lunas</p>
                 <p className="font-bold">
                   {formatRupiah(stats.todayPaidRevenue)}
                 </p>
               </div>
               <div>
-                <p className="text-orange-100">Order Hari Ini</p>
+                <p className="text-red-100">Order Hari Ini</p>
                 <p className="inline-flex items-center gap-1 font-bold">
                   <ShoppingBag className="h-3.5 w-3.5" />
                   {stats.todayCount} pesanan
@@ -235,7 +235,7 @@ export default function AdminReportsPage() {
                     className="flex items-center justify-between py-2 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-700">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-700">
                         {idx + 1}
                       </span>
                       <div>
@@ -328,7 +328,7 @@ export default function AdminReportsPage() {
                 required
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-red-500 focus:bg-white"
               />
             </div>
 
@@ -341,7 +341,7 @@ export default function AdminReportsPage() {
                 required
                 value={waNumber}
                 onChange={(e) => setWaNumber(e.target.value)}
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-red-500 focus:bg-white"
               />
             </div>
 
@@ -354,14 +354,14 @@ export default function AdminReportsPage() {
                 min={0}
                 value={packagingFee}
                 onChange={(e) => setPackagingFee(e.target.value)}
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-red-500 focus:bg-white"
               />
             </div>
 
             {/* QRIS Custom */}
             <div className="space-y-2.5 border-t border-stone-100 pt-3">
               <div className="flex items-center gap-1.5 text-xs font-bold text-stone-800">
-                <QrCode className="h-4 w-4 text-orange-500" />
+                <QrCode className="h-4 w-4 text-red-500" />
                 QRIS Custom (Bank / E-Wallet)
               </div>
               <div>
@@ -373,7 +373,7 @@ export default function AdminReportsPage() {
                   value={qrisImageUrl}
                   onChange={(e) => setQrisImageUrl(e.target.value)}
                   placeholder="https://.../qris-warung.png"
-                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-red-500 focus:bg-white"
                 />
               </div>
               <div>
@@ -385,7 +385,7 @@ export default function AdminReportsPage() {
                   value={qrisNote}
                   onChange={(e) => setQrisNote(e.target.value)}
                   placeholder="a.n. Warung Makan Berkah — BCA / GoPay / Dana"
-                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-red-500 focus:bg-white"
                 />
               </div>
               {qrisImageUrl && (
@@ -431,7 +431,7 @@ export default function AdminReportsPage() {
           </Link>
           <Link
             href="/admin/reports"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-orange-600"
+            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-red-600"
           >
             <BarChart3 className="h-5 w-5" />
             Rekap

@@ -140,7 +140,7 @@ export default function StorefrontClient({
             </div>
             <Link
               href={`/${store.slug}/order`}
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-sm transition hover:bg-orange-600"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-500 text-white shadow-sm transition hover:bg-red-600"
               aria-label="Keranjang & Pesanan Saya"
             >
              <ShoppingBag className="h-5 w-5" />
@@ -167,7 +167,7 @@ export default function StorefrontClient({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari menu favoritmu..."
-              className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 pr-9 pl-10 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+              className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 pr-9 pl-10 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
             />
             {searchQuery && (
               <button
@@ -186,7 +186,7 @@ export default function StorefrontClient({
         {!searchQuery && bestSellers.length > 0 && (
           <section className="mt-4 px-4">
             <div className="mb-2.5 flex items-center gap-1.5">
-              <Flame className="h-4 w-4 text-orange-500" />
+              <Flame className="h-4 w-4 text-red-500" />
               <h2 className="text-sm font-bold text-stone-900">Menu Terlaris</h2>
             </div>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
@@ -197,7 +197,7 @@ export default function StorefrontClient({
                   onClick={() => setSelectedProduct(item)}
                   className="w-36 shrink-0 overflow-hidden rounded-2xl border border-stone-200/80 bg-white text-left transition active:scale-[0.98]"
                 >
-                  <div className="relative flex h-24 w-full items-center justify-center bg-orange-50">
+                  <div className="relative flex h-24 w-full items-center justify-center bg-red-50">
                     {item.image_url ? (
                       <img
                         src={item.image_url}
@@ -205,9 +205,9 @@ export default function StorefrontClient({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <UtensilsCrossed className="h-7 w-7 text-orange-300" />
+                      <UtensilsCrossed className="h-7 w-7 text-red-300" />
                     )}
-                    <span className="absolute top-2 left-2 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="absolute top-2 left-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-semibold text-white">
                       Terlaris
                     </span>
                   </div>
@@ -215,7 +215,7 @@ export default function StorefrontClient({
                     <p className="line-clamp-1 text-xs font-semibold text-stone-900">
                       {item.name}
                     </p>
-                    <p className="mt-0.5 text-xs font-bold text-orange-600">
+                    <p className="mt-0.5 text-xs font-bold text-red-600">
                       {formatRupiah(item.price)}
                     </p>
                   </div>
@@ -233,7 +233,7 @@ export default function StorefrontClient({
               onClick={() => setActiveCategoryId("all")}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeCategoryId === "all"
-                  ? "bg-orange-500 text-white shadow-sm"
+                  ? "bg-red-500 text-white shadow-sm"
                   : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
               }`}
             >
@@ -246,7 +246,7 @@ export default function StorefrontClient({
                 onClick={() => setActiveCategoryId(cat.id)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   activeCategoryId === cat.id
-                    ? "bg-orange-500 text-white shadow-sm"
+                    ? "bg-red-500 text-white shadow-sm"
                     : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
                 }`}
               >
@@ -293,17 +293,17 @@ export default function StorefrontClient({
           <div className="fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[430px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Link
               href={`/${store.slug}/checkout`}
-              className="flex items-center justify-between rounded-2xl bg-orange-500 px-4 py-3.5 text-white shadow-lg shadow-orange-500/30 transition hover:bg-orange-600 active:scale-[0.99]"
+              className="flex items-center justify-between rounded-2xl bg-red-500 px-4 py-3.5 text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 active:scale-[0.99]"
             >
               <div className="flex items-center gap-3">
                 <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
                   <ShoppingBag className="h-4 w-4" />
-                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold text-orange-600">
+                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold text-red-600">
                     {totalItems}
                   </span>
                 </div>
                 <div className="leading-tight">
-                  <p className="text-[11px] font-medium text-orange-100">
+                  <p className="text-[11px] font-medium text-red-100">
                     {totalItems} item dipilih
                   </p>
                   <p className="text-sm font-bold">{formatRupiah(subtotal)}</p>
@@ -373,7 +373,7 @@ function MenuCard({
       <button
         type="button"
         onClick={onOpenDetail}
-        className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-orange-50"
+        className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-red-50"
       >
         {product.image_url ? (
           <img
@@ -382,7 +382,7 @@ function MenuCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <UtensilsCrossed className="h-7 w-7 text-orange-300" />
+          <UtensilsCrossed className="h-7 w-7 text-red-300" />
         )}
         {!product.is_available && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-bold text-white">
@@ -399,7 +399,7 @@ function MenuCard({
               {product.name}
             </h3>
             {product.is_best_seller && product.is_available && (
-              <span className="shrink-0 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+              <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
                 Terlaris
               </span>
             )}
@@ -422,23 +422,23 @@ function MenuCard({
           </div>
 
           {quantity > 0 ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-1.5 py-1">
+            <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-1.5 py-1">
               <button
                 type="button"
                 onClick={onDecrease}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-orange-600 shadow-xs active:scale-95"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-red-600 shadow-xs active:scale-95"
                 aria-label="Kurangi jumlah"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-4 text-center text-xs font-bold text-orange-700">
+              <span className="min-w-4 text-center text-xs font-bold text-red-700">
                 {quantity}
               </span>
               <button
                 type="button"
                 disabled={disabled}
                 onClick={onAdd}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-white active:scale-95 disabled:opacity-40"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white active:scale-95 disabled:opacity-40"
                 aria-label="Tambah jumlah"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -449,7 +449,7 @@ function MenuCard({
               type="button"
               disabled={disabled}
               onClick={onAdd}
-              className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="inline-flex items-center gap-1 rounded-full bg-red-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah
@@ -546,7 +546,7 @@ function VariantBottomSheet({
             <h3 className="truncate text-base font-bold text-stone-900">
               {product.name}
             </h3>
-            <p className="text-xs font-semibold text-orange-600">
+            <p className="text-xs font-semibold text-red-600">
               {formatRupiah(product.price)}
             </p>
           </div>
@@ -577,7 +577,7 @@ function VariantBottomSheet({
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       info.isRequired
-                        ? "bg-orange-100 text-orange-700"
+                        ? "bg-red-100 text-red-700"
                         : "bg-stone-100 text-stone-500"
                     }`}
                   >
@@ -594,7 +594,7 @@ function VariantBottomSheet({
                         onClick={() => toggleOption(groupName, opt, info.isRequired)}
                         className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
                           checked
-                            ? "border-orange-500 bg-orange-50/70 font-semibold text-stone-900"
+                            ? "border-red-500 bg-red-50/70 font-semibold text-stone-900"
                             : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
                         }`}
                       >
@@ -604,7 +604,7 @@ function VariantBottomSheet({
                               info.isRequired ? "rounded-full" : "rounded-md"
                             } ${
                               checked
-                                ? "border-orange-500 bg-orange-500"
+                                ? "border-red-500 bg-red-500"
                                 : "border-stone-300"
                             }`}
                           >
@@ -637,7 +637,7 @@ function VariantBottomSheet({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contoh: Jangan pakai daun bawang, sambal dipisah..."
-              className="w-full rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-900 outline-none placeholder:text-stone-400 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+              className="w-full rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-900 outline-none placeholder:text-stone-400 focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
             />
           </div>
         </div>
@@ -659,7 +659,7 @@ function VariantBottomSheet({
             <button
               type="button"
               onClick={() => setQty((q) => q + 1)}
-              className="text-orange-600 hover:text-orange-700"
+              className="text-red-600 hover:text-red-700"
               aria-label="Tambah"
             >
               <Plus className="h-4 w-4" />
@@ -669,7 +669,7 @@ function VariantBottomSheet({
             type="button"
             disabled={disabled}
             onClick={() => onAddToCart(selectedVariants, notes, qty)}
-            className="flex-1 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="flex-1 rounded-xl bg-red-500 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
           >
             {disabled
               ? !store.is_open

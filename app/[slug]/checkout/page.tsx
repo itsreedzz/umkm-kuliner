@@ -262,7 +262,7 @@ function CheckoutContent() {
   if (!mounted || loadingStore) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-red-500" />
       </div>
     );
   }
@@ -275,7 +275,7 @@ function CheckoutContent() {
         </p>
         <Link
           href={`/${slug}`}
-          className="mt-3 text-xs font-semibold text-orange-600 underline"
+          className="mt-3 text-xs font-semibold text-red-600 underline"
         >
           Kembali ke menu
         </Link>
@@ -296,7 +296,7 @@ function CheckoutContent() {
           </p>
           <Link
             href={`/${slug}`}
-            className="mt-5 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600"
+            className="mt-5 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600"
           >
             Lihat Menu
           </Link>
@@ -385,7 +385,7 @@ function CheckoutContent() {
                     onClick={() => setOrderType(opt.id)}
                     className={`flex flex-col items-center gap-1.5 rounded-xl border py-3 text-xs font-semibold transition ${
                       active
-                        ? "border-orange-500 bg-orange-50 text-orange-700"
+                        ? "border-red-500 bg-red-50 text-red-700"
                         : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
                     }`}
                   >
@@ -410,7 +410,7 @@ function CheckoutContent() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Contoh: Budi Santoso"
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
               />
             </div>
             <div>
@@ -423,7 +423,7 @@ function CheckoutContent() {
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Contoh: 081234567890"
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
               />
             </div>
             <div>
@@ -445,7 +445,7 @@ function CheckoutContent() {
                       ? "Jl. Melati No. 12, patokan dekat masjid"
                       : "Contoh: Ambil jam 19:30"
                 }
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
+                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
               />
             {orderType === "delivery" && (
               <div className="pt-1">
@@ -456,7 +456,7 @@ function CheckoutContent() {
                   className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
                     customerLat !== null
                       ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                      : "border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100"
+                      : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                   } ${locating ? "cursor-not-allowed opacity-70" : ""}`}
                 >
                   <MapPin className="h-4 w-4" />
@@ -482,7 +482,7 @@ function CheckoutContent() {
                 onClick={() => setPaymentMethod("cash_wa")}
                 className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                   paymentMethod === "cash_wa"
-                    ? "border-orange-500 bg-orange-50"
+                    ? "border-red-500 bg-red-50"
                     : "border-stone-200 hover:bg-stone-50"
                 }`}
               >
@@ -504,11 +504,11 @@ function CheckoutContent() {
                 onClick={() => setPaymentMethod("qris")}
                 className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                   paymentMethod === "qris"
-                    ? "border-orange-500 bg-orange-50"
+                    ? "border-red-500 bg-red-50"
                     : "border-stone-200 hover:bg-stone-50"
                 }`}
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
                   <QrCode className="h-4 w-4" />
                 </div>
                 <div>
@@ -544,7 +544,7 @@ function CheckoutContent() {
             </div>
             <div className="flex justify-between border-t border-stone-100 pt-2 text-base font-bold text-stone-900">
               <span>Total Bayar</span>
-              <span className="text-orange-600">
+              <span className="text-red-600">
                 {formatRupiah(totalAmount)}
               </span>
             </div>
@@ -555,7 +555,7 @@ function CheckoutContent() {
             <button
               type="submit"
               disabled={submitting || !store.is_open}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {submitting ? (
                 <>
@@ -578,7 +578,7 @@ export default function CheckoutPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-stone-100">
-          <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+          <Loader2 className="h-6 w-6 animate-spin text-red-500" />
         </div>
       }
     >
