@@ -181,7 +181,7 @@ function OrderTrackingContent() {
           </p>
           <Link
             href={`/${slug}`}
-            className="mt-5 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white"
+            className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white"
           >
             Kembali ke Menu
           </Link>
@@ -285,7 +285,7 @@ function OrderTrackingContent() {
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
                           active
-                            ? "bg-red-500 text-white shadow-sm"
+                            ? "bg-red-600 text-white shadow-sm"
                             : "bg-stone-100 text-stone-400"
                         }`}
                       >
@@ -358,7 +358,7 @@ function OrderTrackingContent() {
             order.payment_status === "unpaid" &&
             !isCancelled && (
               <section className="rounded-2xl border border-red-200 bg-red-50/60 p-4 text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-red-500 text-white">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-red-600 text-white">
                   <QrCode className="h-5 w-5" />
                 </div>
                 <h2 className="mt-2 text-sm font-bold text-stone-900">
@@ -475,7 +475,7 @@ function OrderTrackingContent() {
                   <button
                     type="submit"
                     disabled={submittingReview}
-                    className="w-full rounded-xl bg-red-500 py-2.5 text-xs font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
+                    className="w-full rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
                   >
                     {submittingReview ? "Mengirim..." : "Kirim Rating & Pesan"}
                   </button>

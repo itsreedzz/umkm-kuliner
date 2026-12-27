@@ -375,7 +375,7 @@ export default function AdminOrdersPage() {
             <span className="flex items-center gap-2">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
-                  store.is_open ? "bg-emerald-500" : "bg-red-500"
+                  store.is_open ? "bg-emerald-500" : "bg-red-600"
                 }`}
               />
               Status Toko: {store.is_open ? "BUKA" : "TUTUP"}
@@ -401,7 +401,7 @@ export default function AdminOrdersPage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? "bg-red-500 text-white"
+                      ? "bg-red-600 text-white"
                       : "border border-stone-200 bg-white text-stone-600"
                   }`}
                 >
@@ -669,7 +669,7 @@ function IncomingOrderCard({
               type="button"
               disabled={busy}
               onClick={() => onChangeStatus("cooking")}
-              className="flex-1 rounded-xl bg-red-500 py-2.5 text-xs font-bold text-white hover:bg-red-600 disabled:opacity-50"
+              className="flex-1 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-600 disabled:opacity-50"
             >
               Mulai Masak
             </button>

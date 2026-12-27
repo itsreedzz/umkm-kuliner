@@ -296,7 +296,7 @@ function CheckoutContent() {
           </p>
           <Link
             href={`/${slug}`}
-            className="mt-5 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600"
+            className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600"
           >
             Lihat Menu
           </Link>
@@ -555,7 +555,7 @@ function CheckoutContent() {
             <button
               type="submit"
               disabled={submitting || !store.is_open}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {submitting ? (
                 <>

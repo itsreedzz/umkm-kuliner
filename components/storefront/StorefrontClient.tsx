@@ -127,7 +127,7 @@ export default function StorefrontClient({
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      store.is_open ? "bg-emerald-500" : "bg-red-500"
+                      store.is_open ? "bg-emerald-500" : "bg-red-600"
                     }`}
                   />
                   {store.is_open ? "Buka" : "Tutup"}
@@ -140,7 +140,7 @@ export default function StorefrontClient({
             </div>
             <Link
               href={`/${store.slug}/order`}
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-500 text-white shadow-sm transition hover:bg-red-600"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-sm transition hover:bg-red-600"
               aria-label="Keranjang & Pesanan Saya"
             >
              <ShoppingBag className="h-5 w-5" />
@@ -207,7 +207,7 @@ export default function StorefrontClient({
                     ) : (
                       <UtensilsCrossed className="h-7 w-7 text-red-300" />
                     )}
-                    <span className="absolute top-2 left-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    <span className="absolute top-2 left-2 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-semibold text-white">
                       Terlaris
                     </span>
                   </div>
@@ -233,7 +233,7 @@ export default function StorefrontClient({
               onClick={() => setActiveCategoryId("all")}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeCategoryId === "all"
-                  ? "bg-red-500 text-white shadow-sm"
+                  ? "bg-red-600 text-white shadow-sm"
                   : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
               }`}
             >
@@ -246,7 +246,7 @@ export default function StorefrontClient({
                 onClick={() => setActiveCategoryId(cat.id)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   activeCategoryId === cat.id
-                    ? "bg-red-500 text-white shadow-sm"
+                    ? "bg-red-600 text-white shadow-sm"
                     : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
                 }`}
               >
@@ -293,7 +293,7 @@ export default function StorefrontClient({
           <div className="fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[430px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Link
               href={`/${store.slug}/checkout`}
-              className="flex items-center justify-between rounded-2xl bg-red-500 px-4 py-3.5 text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 active:scale-[0.99]"
+              className="flex items-center justify-between rounded-2xl bg-red-600 px-4 py-3.5 text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 active:scale-[0.99]"
             >
               <div className="flex items-center gap-3">
                 <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/20">
@@ -438,7 +438,7 @@ function MenuCard({
                 type="button"
                 disabled={disabled}
                 onClick={onAdd}
-                className="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white active:scale-95 disabled:opacity-40"
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white active:scale-95 disabled:opacity-40"
                 aria-label="Tambah jumlah"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -449,7 +449,7 @@ function MenuCard({
               type="button"
               disabled={disabled}
               onClick={onAdd}
-              className="inline-flex items-center gap-1 rounded-full bg-red-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               <Plus className="h-3.5 w-3.5" />
               Tambah
@@ -604,7 +604,7 @@ function VariantBottomSheet({
                               info.isRequired ? "rounded-full" : "rounded-md"
                             } ${
                               checked
-                                ? "border-red-500 bg-red-500"
+                                ? "border-red-500 bg-red-600"
                                 : "border-stone-300"
                             }`}
                           >
@@ -669,7 +669,7 @@ function VariantBottomSheet({
             type="button"
             disabled={disabled}
             onClick={() => onAddToCart(selectedVariants, notes, qty)}
-            className="flex-1 rounded-xl bg-red-500 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+            className="flex-1 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
           >
             {disabled
               ? !store.is_open

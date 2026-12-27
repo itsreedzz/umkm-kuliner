@@ -202,7 +202,7 @@ function CustomerOrdersContent() {
               </p>
               <Link
                 href={`/${slug}/order`}
-                className="mt-4 inline-block rounded-xl bg-red-500 px-4 py-2 text-xs font-bold text-white"
+                className="mt-4 inline-block rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white"
               >
                 Mulai Pesan
               </Link>

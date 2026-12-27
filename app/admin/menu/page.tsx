@@ -187,7 +187,7 @@ export default function AdminMenuPage() {
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1 rounded-xl bg-red-500 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-red-600"
+              className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-red-600"
             >
               <Plus className="h-4 w-4" />
               Menu Baru
@@ -201,7 +201,7 @@ export default function AdminMenuPage() {
               onClick={() => setActiveCatId("all")}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
                 activeCatId === "all"
-                  ? "bg-red-500 text-white"
+                  ? "bg-red-600 text-white"
                   : "border border-stone-200 bg-white text-stone-600"
               }`}
             >
@@ -214,7 +214,7 @@ export default function AdminMenuPage() {
                 onClick={() => setActiveCatId(cat.id)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
                   activeCatId === cat.id
-                    ? "bg-red-500 text-white"
+                    ? "bg-red-600 text-white"
                     : "border border-stone-200 bg-white text-stone-600"
                 }`}
               >
@@ -400,7 +400,7 @@ export default function AdminMenuPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
+                className="w-full rounded-xl bg-red-600 py-3 text-sm font-bold text-white hover:bg-red-600 disabled:bg-stone-300"
               >
                 {saving ? "Menyimpan..." : "Simpan Menu"}
               </button>

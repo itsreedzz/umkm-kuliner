@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen bg-stone-100">
       <div className="mx-auto flex min-h-screen max-w-[430px] flex-col justify-center bg-stone-50 px-5 py-10 shadow-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500 text-white shadow-md shadow-red-500/25">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-600 text-white shadow-md shadow-red-500/25">
             <UtensilsCrossed className="h-7 w-7" />
           </div>
           <h1 className="mt-4 text-xl font-bold tracking-tight text-stone-900">
@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:bg-stone-300"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-600 active:scale-[0.99] disabled:bg-stone-300"
           >
             {submitting ? (
               <>
