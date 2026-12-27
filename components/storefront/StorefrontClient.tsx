@@ -48,7 +48,6 @@ export default function StorefrontClient({
   const addItem = useCartStore((state) => state.addItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
 
-  // Hindari hydration mismatch karena Zustand persist membaca localStorage
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -81,7 +80,6 @@ export default function StorefrontClient({
     });
   }, [products, activeCategoryId, searchQuery]);
 
-  // Hitung jumlah per produk yang sudah ada di keranjang
   const getProductCartQty = (productId: string) =>
     cartItems
       .filter((i) => i.productId === productId)
@@ -121,107 +119,110 @@ export default function StorefrontClient({
 
   return (
     <div className="min-h-screen bg-stone-100">
-      {/* Frame Mobile-First 390–430px terpusat di desktop */}
       <div className="relative mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-40 shadow-sm">
-        {/* 1. Hero Banner Gradasi Merah + Logo Bulat */}
-        <header className="bg-white pb-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
-          {/* Banner Gradasi */}
-          <div className="relative z-0 h-28 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800">
-            {/* Aksen lingkaran halus dekoratif */}
-            <div className="pointer-events-none absolute -top-10 -right-8 h-36 w-36 rounded-full bg-white/10" />
-            <div className="pointer-events-none absolute -bottom-12 left-10 h-28 w-28 rounded-full bg-red-400/20" />
+        {/* 1. Banner Gradasi Merah + Badge Open!! / Close!! (ikut ke-scroll) */}
+        <div className="relative h-20 w-full overflow-hidden bg-gradient-to-br from-red-600 via-red-600 to-red-800">
+          <div className="pointer-events-none absolute -top-10 -right-8 h-32 w-32 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-10 left-10 h-24 w-24 rounded-full bg-red-400/20" />
 
-            {/* Badge setengah tabung menempel di pinggir kiri */}
+          <span
+            className={`absolute top-4 left-0 z-10 inline-flex items-center gap-1.5 rounded-r-full bg-white py-1.5 pr-4 pl-3 text-xs font-extrabold tracking-wide shadow-md ${
+              store.is_open ? "text-emerald-600" : "text-red-600"
+            }`}
+          >
             <span
-              className={`absolute top-4 left-0 z-10 inline-flex items-center gap-1.5 rounded-r-full bg-white py-1.5 pr-4 pl-3 text-xs font-extrabold tracking-wide shadow-md ${
-                store.is_open ? "text-emerald-600" : "text-red-600"
+              className={`h-2 w-2 rounded-full ${
+                store.is_open ? "animate-pulse bg-emerald-500" : "bg-red-600"
               }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  store.is_open
-                    ? "animate-pulse bg-emerald-500"
-                    : "bg-red-600"
-                }`}
-              />
-              {store.is_open ? "Open!!" : "Close!!"}
-            </span>
-          </div>
+            />
+            {store.is_open ? "Open!!" : "Close!!"}
+          </span>
+        </div>
 
-          {/* Info Toko + Logo Bulat Overlap */}
-          <div className="px-4">
-            <div className="relative z-10 flex items-end justify-between gap-3">
-              <div className="-mt-8 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white">
-                {!logoError ? (
-                  <img
-                    src="/icon.png"
-                    alt={store.name}
-                    className="h-full w-full object-cover"
-                    onError={() => setLogoError(true)}
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-red-600 to-red-700 text-white">
-                    <UtensilsCrossed className="h-7 w-7" />
-                  </div>
-                )}
-              </div>
-
-              <Link
-                href={`/${store.slug}/order`}
-                className="mb-1 inline-flex items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-              >
-                Pesanan Saya
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="mt-2.5">
-              <h1 className="text-xl font-bold tracking-tight text-stone-900">
-                {store.name}
-              </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 text-red-500" />
-                  Estimasi ±15–20 mnt
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <QrCode className="h-3.5 w-3.5 text-red-500" />
-                  Dukung QRIS &amp; Tunai
-                </span>
-              </div>
-            </div>
-
-            {!store.is_open && (
-              <div className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                Toko sedang tutup sementara. Kamu tetap bisa melihat daftar menu.
-              </div>
-            )}
-
-            {/* Bilah Pencarian */}
-            <div className="relative mt-3.5">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari menu favoritmu..."
-                className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 pr-9 pl-10 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-stone-400 hover:text-stone-600"
-                  aria-label="Hapus pencarian"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+        {/* 2. Sticky Header: Icon | Nama + Estimasi | Keranjang */}
+        <header className="sticky top-0 z-30 border-b border-stone-200/70 bg-white/95 px-4 py-3 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            {/* Logo Bulat */}
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-2 ring-red-100">
+              {!logoError ? (
+                <img
+                  src="/icon.png"
+                  alt={store.name}
+                  className="h-full w-full object-cover"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-red-600 to-red-700 text-white">
+                  <UtensilsCrossed className="h-5 w-5" />
+                </div>
               )}
             </div>
+
+            {/* Nama Toko & Info */}
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-bold leading-tight text-stone-900">
+                {store.name}
+              </h1>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-stone-500">
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3 w-3 text-red-500" />
+                  ±15–20 mnt
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <QrCode className="h-3 w-3 text-red-500" />
+                  QRIS &amp; Tunai
+                </span>
+              </div>
+            </div>
+
+            {/* Tombol Keranjang ke Checkout */}
+            <Link
+              href={`/${store.slug}/checkout`}
+              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+              aria-label="Ke Halaman Pesanan"
+              title="Keranjang & Checkout"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
           </div>
         </header>
 
-        {/* 2. Menu Terlaris (Scroll mulus + tombol panah) */}
+        {/* Peringatan Tutup + Search Bar */}
+        <div className="bg-white px-4 pt-3 pb-3.5 shadow-[0_1px_0_0_rgba(0,0,0,0.05)]">
+          {!store.is_open && (
+            <div className="mb-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              Toko sedang tutup sementara. Kamu tetap bisa melihat daftar menu.
+            </div>
+          )}
+
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari menu favoritmu..."
+              className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 pr-9 pl-10 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                aria-label="Hapus pencarian"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 3. Menu Terlaris */}
         {!searchQuery && bestSellers.length > 0 && (
           <section className="mt-4 px-4">
             <div className="mb-2.5 flex items-center justify-between">
@@ -291,8 +292,8 @@ export default function StorefrontClient({
           </section>
         )}
 
-        {/* 3. StickyCategoryTabs */}
-        <nav className="sticky top-0 z-20 mt-3 border-b border-stone-200/70 bg-stone-50/95 px-4 py-2.5 backdrop-blur-sm">
+        {/* 4. StickyCategoryTabs (menempel tepat di bawah Sticky Header) */}
+        <nav className="sticky top-[68px] z-20 mt-3 border-b border-stone-200/70 bg-stone-50/95 px-4 py-2.5 backdrop-blur-sm">
           <div className="-mx-4 flex touch-pan-x gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
@@ -322,7 +323,7 @@ export default function StorefrontClient({
           </div>
         </nav>
 
-        {/* 4. Daftar Menu (MenuCard) */}
+        {/* 5. Daftar Menu */}
         <main className="space-y-3 px-4 pt-3">
           {filteredProducts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 bg-white py-12 text-center">
@@ -354,7 +355,7 @@ export default function StorefrontClient({
           )}
         </main>
 
-        {/* 5. FloatingCartBar (di atas CustomerBottomNav) */}
+        {/* 6. FloatingCartBar */}
         {totalItems > 0 && (
           <div className="pointer-events-none fixed right-0 bottom-[68px] left-0 z-30 mx-auto max-w-[430px] px-4 pb-2">
             <Link
@@ -383,10 +384,10 @@ export default function StorefrontClient({
           </div>
         )}
 
-        {/* 6. CustomerBottomNav */}
+        {/* 7. CustomerBottomNav */}
         <CustomerBottomNav slug={store.slug} active="menu" />
 
-        {/* 7. VariantBottomSheet */}
+        {/* 8. VariantBottomSheet */}
         {selectedProduct && (
           <VariantBottomSheet
             store={store}
@@ -438,7 +439,6 @@ function MenuCard({
         !product.is_available ? "opacity-60" : "hover:border-red-100"
       }`}
     >
-      {/* Foto persegi 88x88px */}
       <button
         type="button"
         onClick={onOpenDetail}
@@ -468,7 +468,6 @@ function MenuCard({
         )}
       </button>
 
-      {/* Detail Menu */}
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <button type="button" onClick={onOpenDetail} className="text-left">
           <h3 className="line-clamp-1 text-sm font-bold text-stone-900">
@@ -545,7 +544,6 @@ function VariantBottomSheet({
   onClose: () => void;
   onAddToCart: (variants: SelectedVariant[], notes: string, qty: number) => void;
 }) {
-  // Kelompokkan varian berdasarkan group_name
   const groups = useMemo(() => {
     const map = new Map<
       string,
@@ -563,7 +561,6 @@ function VariantBottomSheet({
     return Array.from(map.entries());
   }, [product.product_variants]);
 
-  // Default: otomatis pilih opsi pertama untuk grup wajib
   const [selectedMap, setSelectedMap] = useState<
     Record<string, ProductVariant[]>
   >(() => {
@@ -619,7 +616,6 @@ function VariantBottomSheet({
         aria-label="Tutup modal"
       />
       <div className="relative z-10 flex max-h-[85vh] w-full max-w-[430px] flex-col rounded-t-3xl bg-white shadow-2xl">
-        {/* Handle bar */}
         <div className="flex items-center justify-between border-b border-stone-100 px-5 pt-3 pb-3">
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-stone-900">
@@ -639,7 +635,6 @@ function VariantBottomSheet({
           </button>
         </div>
 
-        {/* Isi scrollable */}
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {product.description && (
             <p className="text-xs leading-relaxed text-stone-500">
@@ -710,7 +705,6 @@ function VariantBottomSheet({
             );
           })}
 
-          {/* Catatan */}
           <div>
             <label className="mb-1.5 block text-sm font-bold text-stone-900">
               Catatan Khusus{" "}
@@ -726,7 +720,6 @@ function VariantBottomSheet({
           </div>
         </div>
 
-        {/* Footer aksi */}
         <div className="flex items-center gap-3 border-t border-stone-100 bg-white px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <div className="inline-flex items-center gap-3 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-2">
             <button

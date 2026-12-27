@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useParams, useRouter } from "next/navigation";
+import CustomerBottomNav from "@/components/storefront/CustomerBottomNav";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -318,13 +319,14 @@ function CheckoutContent() {
             Lihat Menu
           </Link>
         </div>
+        <CustomerBottomNav slug={slug} active="checkout" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-stone-100">
-      <div className="mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-28 shadow-sm">
+      <div className="mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-40 shadow-sm">
         {/* Header */}
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-stone-200/70 bg-white px-4 py-3.5">
           <Link
@@ -568,7 +570,7 @@ function CheckoutContent() {
           </section>
 
           {/* Tombol Sticky Submit */}
-          <div className="fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-[430px] border-t border-stone-200/70 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="fixed right-0 bottom-[64px] left-0 z-30 mx-auto max-w-[430px] border-t border-stone-200/70 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <button
               type="submit"
               disabled={submitting || !store.is_open}
@@ -585,6 +587,7 @@ function CheckoutContent() {
             </button>
           </div>
         </form>
+        <CustomerBottomNav slug={slug} active="checkout" />
       </div>
     </div>
   );
