@@ -455,27 +455,27 @@ export default function AdminOrdersPage() {
         </main>
 
         {/* Navigasi Bawah Admin */}
-        <nav className="fixed right-0 bottom-0 left-0 z-30 mx-auto grid max-w-[430px] grid-cols-4 border-t border-stone-200 bg-white py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[430px] -translate-x-1/2 border-t border-stone-200 bg-white">
           <Link
             href="/admin/orders"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-red-600"
+            className="flex flex-1 flex-col items-center py-2.5 text-[11px] font-semibold text-red-600"
           >
             <ClipboardList className="h-5 w-5" />
-            Pesanan
+            <span>Pesanan</span>
           </Link>
           <Link
             href="/admin/menu"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-stone-400 hover:text-stone-700"
+            className="flex flex-1 flex-col items-center py-2.5 text-[11px] font-medium text-stone-400 hover:text-red-600"
           >
             <UtensilsCrossed className="h-5 w-5" />
-            Menu
+            <span>Menu</span>
           </Link>
           <Link
             href="/admin/reports"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-stone-400 hover:text-stone-700"
+            className="flex flex-1 flex-col items-center py-2.5 text-[11px] font-medium text-stone-400 hover:text-red-600"
           >
             <BarChart3 className="h-5 w-5" />
-            Rekap
+            <span>Rekap</span>
           </Link>
           <Link
             href="/admin/history"

@@ -434,10 +434,10 @@ export default function AdminMenuPage() {
           </Link>
           <Link
             href="/admin/history"
-            className="flex flex-1 flex-col items-center py-2.5 text-[11px] font-medium text-stone-400 hover:text-red-600"
+            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-stone-400 hover:text-stone-700"
           >
             <History className="h-5 w-5" />
-            <span>History</span>
+            History
           </Link>
         </nav>
       </div>
