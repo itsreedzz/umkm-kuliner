@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# 🍽️ Warung Makan Redz — UMKM Kuliner PWA
+**Mobile-first food ordering web app & real-time admin dashboard for culinary UMKM.**
 
-First, run the development server:
+[[https://img.shields.io/badge/Live_Demo-umkm--kuliner--itsreedzz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white]](https://umkm-kuliner-itsreedzz.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+<p>
+  <img src="https://img.shields.io/badge/Next.js-111111?style=for-the-badge&logo=nextdotjs&logoColor=FF3B3B" alt="Next.js"/>
+  <img src="https://img.shields.io/badge/TypeScript-111111?style=for-the-badge&logo=typescript&logoColor=FF3B3B" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/Tailwind_CSS-111111?style=for-the-badge&logo=tailwindcss&logoColor=FF3B3B" alt="Tailwind CSS"/>
+  <img src="https://img.shields.io/badge/Supabase-111111?style=for-the-badge&logo=supabase&logoColor=FF3B3B" alt="Supabase"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-111111?style=for-the-badge&logo=postgresql&logoColor=FF3B3B" alt="PostgreSQL"/>
+</p>
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+</div>
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ✨ Features
 
-## Learn More
+### Customer Side (`/[slug]`)
+- **Mobile-First PWA Storefront** with sticky store header, `Open!!` / `Close!!` status badge, logo, and bottom navigation (`Daftar Menu`, `Pesanan`, `Profile`).
+- **Menu Discovery** with live search, category filter tabs, and scrollable *Menu Terlaris* carousel.
+- **Variants & Persistent Cart** via bottom sheet drawer powered by **Zustand + LocalStorage**.
+- **Google Auth Gate at Checkout** — requires login before placing an order while keeping the cart intact, plus auto-filling the customer name.
+- **GPS Delivery Auto-Fill** — detects current coordinates and resolves street addresses using OpenStreetMap Nominatim (with coordinate fallback).
+- **QRIS Custom & WhatsApp Checkout** — supports cash/WA confirmation and direct QRIS image download (`Unduh QRIS`).
+- **Real-Time Order Tracking & Reviews** — live status steps, courier GPS map (OpenStreetMap), and 1–5 star ratings with feedback after order completion.
 
-To learn more about Next.js, take a look at the following resources:
+### Admin Dashboard (`/admin`)
+- **Real-Time Orders Board (`/admin/orders`)** with Supabase Realtime updates, audio notification beep, store open/close toggle, and courier GPS sharing.
+- **Menu Management (`/admin/menu`)** for managing products, categories, pricing, availability, and images stored on Supabase Storage.
+- **Reports & Settings (`/admin/reports`)** showing accurate daily revenue and top-selling items (strictly counting **`paid`** + **`completed`** orders), customer reviews, and QRIS Custom settings.
+- **Automated Excel Recap & Reset (`/admin/history`)** — atomically archives orders, menu summary, and reviews via PostgreSQL RPC into `daily_recaps`, downloads a 4-sheet `.xlsx` report automatically, and resets active order tables while keeping store, menu, and QRIS intact.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🗺️ Route Structure
 
-## Deploy on Vercel
+| Route | Description |
+| :--- | :--- |
+| `/[slug]` | Public storefront & menu catalog |
+| `/[slug]/checkout` | Login-gated checkout (Dine-In, Takeaway, Delivery + GPS) |
+| `/[slug]/order` | Customer order history |
+| `/[slug]/order/[invoice]` | Live order status, QRIS download, GPS map & review form |
+| `/[slug]/profile` | Customer Google account & shortcuts |
+| `/admin/login` | Store owner login |
+| `/admin/orders` | Real-time order board & courier GPS tracker |
+| `/admin/menu` | Product & category management |
+| `/admin/reports` | Revenue analytics, reviews, QRIS config & Excel reset |
+| `/admin/history` | Daily recap archives with one-click `.xlsx` re-download |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🛠️ Tech Stack
+- **Framework:** Next.js (App Router) & TypeScript
+- **Styling & UI:** Tailwind CSS v4, shadcn/ui, Lucide Icons, Plus Jakarta Sans
+- **State Management:** Zustand (persisted to LocalStorage)
+- **Backend & Database:** Supabase (PostgreSQL, Auth, Storage, Realtime, RLS & RPC)
+- **Excel Export:** SheetJS (`xlsx`)
+- **Maps & Geocoding:** OpenStreetMap & Nominatim
+- **Deployment:** Vercel
+
+---
+
+## 🚀 Getting Started
+
+1. **Clone the repository**
+   ```bash
+   git clone [https://github.com/itsreedzz/umkm-kuliner.git](https://github.com/itsreedzz/umkm-kuliner.git)
+   cd umkm-kuliner
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables**
+   Create a `.env.local` file in the root directory:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+   ```
+
+4. **Run the development server**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 📦 Database Overview (Supabase PostgreSQL)
+- `stores` — store profile, slug, open status, WhatsApp number, QRIS config
+- `categories` — menu categories per store
+- `products` & `product_variants` — menu items, images, pricing, required/optional options
+- `orders` & `order_items` — order headers, item snapshots, GPS coordinates, ratings & reviews
+- `daily_recaps` — archived JSON snapshots generated by the `archive_and_reset_store_orders` RPC
+
+---
+
+## 👤 Author
+Built by **Redz** ([@itsreedzz](https://github.com/itsreedzz)) — [Live App](https://umkm-kuliner-itsreedzz.vercel.app)
