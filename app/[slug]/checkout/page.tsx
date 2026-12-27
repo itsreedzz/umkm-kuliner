@@ -13,7 +13,6 @@ import {
   Loader2,
   AlertCircle,
   MapPin,
-  Navigation,
 } from "lucide-react";
 import {
   supabase,
@@ -108,10 +107,28 @@ function CheckoutContent() {
     setLocating(true);
     setErrorMsg(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCustomerLat(pos.coords.latitude);
-        setCustomerLng(pos.coords.longitude);
-        setLocating(false);
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCustomerLat(lat);
+        setCustomerLng(lng);
+
+        const fallbackText = `Lokasi GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id`
+          );
+          if (res.ok) {
+            const data = (await res.json()) as { display_name?: string };
+            setTableOrAddress(data.display_name?.trim() || fallbackText);
+          } else {
+            setTableOrAddress(fallbackText);
+          }
+        } catch {
+          setTableOrAddress(fallbackText);
+        } finally {
+          setLocating(false);
+        }
       },
       () => {
         setErrorMsg("Gagal mengambil lokasi. Pastikan izin GPS browser diaktifkan.");
@@ -151,29 +168,29 @@ function CheckoutContent() {
     try {
       const invoiceNumber = generateInvoiceNumber();
       const orderId = crypto.randomUUID();
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
 
       // 1. Simpan header pesanan ke tabel orders (tanpa .select agar RLS tetap aman)
-      const { error: orderError } = await supabase
-        .from("orders")
-        .insert({
-          id: orderId,
-          user_id: currentUser?.id ?? null,
-          store_id: store.id,
-          invoice_number: invoiceNumber,
-          customer_name: customerName.trim(),
-          customer_phone: customerPhone.trim(),
-          order_type: orderType,
-          table_or_address: tableOrAddress.trim() || null,
-          subtotal,
-          extra_fee: extraFee,
-          total_amount: totalAmount,
-          payment_method: paymentMethod,
-          payment_status: "unpaid",
-          order_status: "pending",
-          customer_lat: orderType === "delivery" ? customerLat : null,
-          customer_lng: orderType === "delivery" ? customerLng : null,
-        });
+      const { error: orderError } = await supabase.from("orders").insert({
+        id: orderId,
+        user_id: currentUser?.id ?? null,
+        store_id: store.id,
+        invoice_number: invoiceNumber,
+        customer_name: customerName.trim(),
+        customer_phone: customerPhone.trim(),
+        order_type: orderType,
+        table_or_address: tableOrAddress.trim() || null,
+        subtotal,
+        extra_fee: extraFee,
+        total_amount: totalAmount,
+        payment_method: paymentMethod,
+        payment_status: "unpaid",
+        order_status: "pending",
+        customer_lat: orderType === "delivery" ? customerLat : null,
+        customer_lng: orderType === "delivery" ? customerLng : null,
+      });
 
       if (orderError) {
         throw new Error(orderError.message);
@@ -296,7 +313,7 @@ function CheckoutContent() {
           </p>
           <Link
             href={`/${slug}`}
-            className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-600"
+            className="mt-5 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"
           >
             Lihat Menu
           </Link>
@@ -447,27 +464,27 @@ function CheckoutContent() {
                 }
                 className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-red-500 focus:bg-white focus:ring-2 focus:ring-red-500/20"
               />
-            {orderType === "delivery" && (
-              <div className="pt-1">
-                <button
-                  type="button"
-                  disabled={locating}
-                  onClick={handlePickLocation}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
-                    customerLat !== null
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                      : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                  } ${locating ? "cursor-not-allowed opacity-70" : ""}`}
-                >
-                  <MapPin className="h-4 w-4" />
-                  {locating
-                    ? "Mencari titik GPS..."
-                    : customerLat !== null
-                      ? `Lokasi GPS tersimpan (${customerLat.toFixed(4)}, ${customerLng?.toFixed(4)})`
-                      : "Pakai Lokasi GPS Saat Ini (Opsional)"}
-                </button>
-              </div>
-            )}
+              {orderType === "delivery" && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    disabled={locating}
+                    onClick={handlePickLocation}
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                      customerLat !== null
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                        : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                    } ${locating ? "cursor-not-allowed opacity-70" : ""}`}
+                  >
+                    <MapPin className="h-4 w-4" />
+                    {locating
+                      ? "Mencari alamat dari GPS..."
+                      : customerLat !== null
+                        ? `Lokasi GPS tersimpan (${customerLat.toFixed(4)}, ${customerLng?.toFixed(4)})`
+                        : "Pakai Lokasi GPS Saat Ini (Opsional)"}
+                  </button>
+                </div>
+              )}
             </div>
           </section>
 
@@ -555,7 +572,7 @@ function CheckoutContent() {
             <button
               type="submit"
               disabled={submitting || !store.is_open}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {submitting ? (
                 <>
@@ -563,7 +580,7 @@ function CheckoutContent() {
                   Memproses Pesanan...
                 </>
               ) : (
-                `Buat Pesanan • ${formatRupiah(totalAmount)}`
+                "Checkout Sekarang!!"
               )}
             </button>
           </div>
