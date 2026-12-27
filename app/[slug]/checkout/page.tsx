@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useParams, useRouter } from "next/navigation";
-import CustomerBottomNav from "@/components/storefront/CustomerBottomNav";
 import Link from "next/link";
+import type { User } from "@supabase/supabase-js";
 import {
   ArrowLeft,
   Utensils,
@@ -14,6 +14,8 @@ import {
   Loader2,
   AlertCircle,
   MapPin,
+  LogIn,
+  Lock,
 } from "lucide-react";
 import {
   supabase,
@@ -24,6 +26,7 @@ import {
 } from "@/lib/supabase";
 import { useCartStore } from "@/store/useCartStore";
 import { saveInvoiceToHistory } from "@/lib/orderHistory";
+import CustomerBottomNav from "@/components/storefront/CustomerBottomNav";
 
 function generateInvoiceNumber(): string {
   const now = new Date();
@@ -56,7 +59,9 @@ function CheckoutContent() {
   const clearCart = useCartStore((state) => state.clearCart);
 
   const [store, setStore] = useState<Store | null>(null);
-  const [loadingStore, setLoadingStore] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [authBusy, setAuthBusy] = useState(false);
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -72,32 +77,58 @@ function CheckoutContent() {
 
   useEffect(() => {
     let active = true;
-    async function loadStore() {
-      const { data, error } = await supabase
-        .from("stores")
-        .select("*")
-        .eq("slug", slug)
-        .single();
+
+    async function load() {
+      const [{ data: storeData }, { data: authData }] = await Promise.all([
+        supabase.from("stores").select("*").eq("slug", slug).single(),
+        supabase.auth.getUser(),
+      ]);
+
       if (!active) return;
-      if (!error && data) {
-        setStore(data as Store);
+
+      if (storeData) {
+        setStore(storeData as Store);
       }
-      setLoadingStore(false);
+
+      const currentUser = authData.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        const googleName =
+          (currentUser.user_metadata?.full_name as string | undefined) ||
+          (currentUser.user_metadata?.name as string | undefined) ||
+          "";
+        if (googleName) {
+          setCustomerName((prev) => prev || googleName);
+        }
+      }
+
+      setLoading(false);
     }
-    loadStore();
+
+    void load();
     return () => {
       active = false;
     };
   }, [slug]);
+
+  const handleGoogleLogin = async () => {
+    setAuthBusy(true);
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/${slug}/checkout`,
+      },
+    });
+    setAuthBusy(false);
+  };
 
   const cartItems = mounted && storeSlug === slug ? items : [];
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
     0
   );
-  // Biaya kemasan otomatis hanya untuk Takeaway / Delivery
-  const extraFee =
-    orderType === "dine_in" ? 0 : (store?.packaging_fee ?? 0);
+  const extraFee = orderType === "dine_in" ? 0 : (store?.packaging_fee ?? 0);
   const totalAmount = subtotal + extraFee;
 
   const handlePickLocation = () => {
@@ -132,7 +163,9 @@ function CheckoutContent() {
         }
       },
       () => {
-        setErrorMsg("Gagal mengambil lokasi. Pastikan izin GPS browser diaktifkan.");
+        setErrorMsg(
+          "Gagal mengambil lokasi. Pastikan izin GPS browser diaktifkan."
+        );
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -143,6 +176,10 @@ function CheckoutContent() {
     e.preventDefault();
     setErrorMsg(null);
 
+    if (!user) {
+      setErrorMsg("Silakan login terlebih dahulu untuk checkout.");
+      return;
+    }
     if (!store) return;
     if (!store.is_open) {
       setErrorMsg("Maaf, toko sedang tutup sementara.");
@@ -169,14 +206,11 @@ function CheckoutContent() {
     try {
       const invoiceNumber = generateInvoiceNumber();
       const orderId = crypto.randomUUID();
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser();
 
-      // 1. Simpan header pesanan ke tabel orders (tanpa .select agar RLS tetap aman)
+      // 1. Simpan header pesanan ke tabel orders
       const { error: orderError } = await supabase.from("orders").insert({
         id: orderId,
-        user_id: currentUser?.id ?? null,
+        user_id: user.id,
         store_id: store.id,
         invoice_number: invoiceNumber,
         customer_name: customerName.trim(),
@@ -197,7 +231,7 @@ function CheckoutContent() {
         throw new Error(orderError.message);
       }
 
-      // 2. Simpan rincian menu ke tabel order_items (snapshot harga & nama)
+      // 2. Simpan rincian menu ke tabel order_items
       const orderItemsPayload = cartItems.map((item) => ({
         order_id: orderId,
         product_id: item.productId,
@@ -265,7 +299,6 @@ function CheckoutContent() {
         window.open(waUrl, "_blank", "noopener,noreferrer");
       }
 
-      // 4. Bersihkan keranjang & pindah ke halaman lacak pesanan
       saveInvoiceToHistory(invoiceNumber);
       clearCart();
       router.push(`/${slug}/order/${invoiceNumber}`);
@@ -277,7 +310,7 @@ function CheckoutContent() {
     }
   };
 
-  if (!mounted || loadingStore) {
+  if (!mounted || loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-stone-100">
         <Loader2 className="h-6 w-6 animate-spin text-red-500" />
@@ -297,6 +330,66 @@ function CheckoutContent() {
         >
           Kembali ke menu
         </Link>
+        <CustomerBottomNav slug={slug} active="checkout" />
+      </div>
+    );
+  }
+
+  // Gate wajib login sebelum checkout
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-stone-100">
+        <div className="mx-auto flex min-h-screen max-w-[430px] flex-col bg-stone-50 pb-24 shadow-sm">
+          <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-stone-200/70 bg-white px-4 py-3.5">
+            <Link
+              href={`/${slug}`}
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200"
+              aria-label="Kembali"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <div>
+              <h1 className="text-base font-bold text-stone-900">
+                Checkout Pesanan
+              </h1>
+              <p className="text-xs text-stone-500">{store.name}</p>
+            </div>
+          </header>
+
+          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <Lock className="h-8 w-8" />
+            </div>
+            <h2 className="mt-4 text-base font-bold text-stone-900">
+              Masuk Dulu untuk Checkout
+            </h2>
+            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-stone-500">
+              Login dengan akun Google agar pesananmu tercatat rapi, bisa lacak
+              kurir, dan riwayat tersimpan aman. Keranjangmu tetap tersimpan!
+            </p>
+            {cartItems.length > 0 && (
+              <span className="mt-3 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+                {cartItems.reduce((s, i) => s + i.quantity, 0)} item siap
+                dipesan • {formatRupiah(subtotal)}
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={() => void handleGoogleLogin()}
+              className="mt-5 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50"
+            >
+              {authBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <LogIn className="h-4 w-4" />
+              )}
+              Masuk dengan Google
+            </button>
+          </div>
+
+          <CustomerBottomNav slug={slug} active="checkout" />
+        </div>
       </div>
     );
   }
@@ -304,7 +397,7 @@ function CheckoutContent() {
   if (cartItems.length === 0) {
     return (
       <div className="min-h-screen bg-stone-100">
-        <div className="mx-auto flex min-h-screen max-w-[430px] flex-col items-center justify-center bg-stone-50 p-6 text-center shadow-sm">
+        <div className="mx-auto flex min-h-screen max-w-[430px] flex-col items-center justify-center bg-stone-50 p-6 pb-24 text-center shadow-sm">
           <ShoppingBag className="h-10 w-10 text-stone-300" />
           <h1 className="mt-3 text-base font-bold text-stone-900">
             Keranjangmu masih kosong
@@ -318,8 +411,8 @@ function CheckoutContent() {
           >
             Lihat Menu
           </Link>
+          <CustomerBottomNav slug={slug} active="checkout" />
         </div>
-        <CustomerBottomNav slug={slug} active="checkout" />
       </div>
     );
   }
@@ -563,18 +656,16 @@ function CheckoutContent() {
             </div>
             <div className="flex justify-between border-t border-stone-100 pt-2 text-base font-bold text-stone-900">
               <span>Total Bayar</span>
-              <span className="text-red-600">
-                {formatRupiah(totalAmount)}
-              </span>
+              <span className="text-red-600">{formatRupiah(totalAmount)}</span>
             </div>
           </section>
 
-          {/* Tombol Sticky Submit */}
-          <div className="fixed right-0 bottom-[64px] left-0 z-30 mx-auto max-w-[430px] border-t border-stone-200/70 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {/* Tombol Sticky Submit (di atas navbar bawah) */}
+          <div className="fixed right-0 bottom-[64px] left-0 z-30 mx-auto max-w-[430px] border-t border-stone-200/70 bg-white px-4 py-3">
             <button
               type="submit"
               disabled={submitting || !store.is_open}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-red-500/25 transition hover:bg-red-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {submitting ? (
                 <>
@@ -587,6 +678,7 @@ function CheckoutContent() {
             </button>
           </div>
         </form>
+
         <CustomerBottomNav slug={slug} active="checkout" />
       </div>
     </div>
