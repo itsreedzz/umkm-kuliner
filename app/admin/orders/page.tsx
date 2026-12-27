@@ -17,6 +17,8 @@ import {
   ClipboardList,
   BarChart3,
   ExternalLink,
+  Navigation,
+  MapPin,
 } from "lucide-react";
 import {
   supabase,
@@ -69,6 +71,8 @@ export default function AdminOrdersPage() {
   const [activeTab, setActiveTab] = useState<"active" | OrderStatus>("active");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [togglingStore, setTogglingStore] = useState(false);
+  const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
+  const [watchId, setWatchId] = useState<number | null>(null);
 
   // 1. Cek login + ambil profil toko + daftar pesanan awal
   useEffect(() => {
@@ -217,7 +221,46 @@ export default function AdminOrdersPage() {
     setBusyId(null);
   };
 
+  const handleStartGps = (orderId: string) => {
+    if (!navigator.geolocation) {
+      alert("Browser tidak mendukung GPS.");
+      return;
+    }
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+    }
+    setTrackingOrderId(orderId);
+    const id = navigator.geolocation.watchPosition(
+      async (pos) => {
+        await supabase
+          .from("orders")
+          .update({
+            driver_lat: pos.coords.latitude,
+            driver_lng: pos.coords.longitude,
+            driver_updated_at: new Date().toISOString(),
+          })
+          .eq("id", orderId);
+      },
+      (err) => {
+        console.error("GPS error:", err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+    setWatchId(id);
+  };
+
+  const handleStopGps = () => {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+    }
+    setWatchId(null);
+    setTrackingOrderId(null);
+  };
+
   const handleLogout = async () => {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+    }
     await supabase.auth.signOut();
     router.replace("/admin/login");
   };
@@ -398,10 +441,13 @@ export default function AdminOrdersPage() {
                 key={order.id}
                 order={order}
                 busy={busyId === order.id}
+                isTrackingGps={trackingOrderId === order.id}
                 onChangeStatus={(status) =>
                   handleUpdateOrderStatus(order.id, status)
                 }
                 onMarkPaid={() => handleMarkPaid(order.id)}
+                onStartGps={() => handleStartGps(order.id)}
+                onStopGps={handleStopGps}
               />
             ))
           )}
@@ -442,13 +488,19 @@ export default function AdminOrdersPage() {
 function IncomingOrderCard({
   order,
   busy,
+  isTrackingGps,
   onChangeStatus,
   onMarkPaid,
+  onStartGps,
+  onStopGps,
 }: {
   order: OrderWithItems;
   busy: boolean;
+  isTrackingGps: boolean;
   onChangeStatus: (next: OrderStatus) => void;
   onMarkPaid: () => void;
+  onStartGps: () => void;
+  onStopGps: () => void;
 }) {
   const timeText = new Date(order.created_at).toLocaleTimeString("id-ID", {
     hour: "2-digit",
@@ -554,7 +606,9 @@ function IncomingOrderCard({
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-[11px] text-stone-400">
-            {order.payment_method === "qris" ? "QRIS / E-Wallet" : "Bayar Kasir / WA"}
+            {order.payment_method === "qris"
+              ? "QRIS / E-Wallet"
+              : "Bayar Kasir / WA"}
           </p>
           <p className="text-sm font-bold text-stone-900">
             {formatRupiah(order.total_amount)}
@@ -576,6 +630,36 @@ function IncomingOrderCard({
           </button>
         )}
       </div>
+
+      {/* Tombol GPS Khusus Pesanan Antar (Delivery) */}
+      {order.order_type === "delivery" &&
+        ["cooking", "ready"].includes(order.order_status) && (
+          <div className="mt-3 flex gap-2">
+            {order.customer_lat != null && order.customer_lng != null && (
+              <a
+                href={`https://www.google.com/maps?q=${order.customer_lat},${order.customer_lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
+              >
+                <MapPin className="h-3.5 w-3.5 text-orange-500" />
+                Titik Pembeli
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={isTrackingGps ? onStopGps : onStartGps}
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold text-white ${
+                isTrackingGps
+                  ? "bg-red-600 hover:bg-red-700"
+                  : "bg-sky-600 hover:bg-sky-700"
+              }`}
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              {isTrackingGps ? "Hentikan GPS" : "Bagikan GPS Kurir"}
+            </button>
+          </div>
+        )}
 
       {/* Tombol Aksi Dapur */}
       <div className="mt-3 flex gap-2">

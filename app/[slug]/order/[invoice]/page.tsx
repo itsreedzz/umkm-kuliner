@@ -14,6 +14,10 @@ import {
   RefreshCw,
   QrCode,
   Loader2,
+  Star,
+  ExternalLink,
+  MapPin,
+  Navigation,
 } from "lucide-react";
 import {
   supabase,
@@ -47,7 +51,16 @@ interface TrackedOrder {
   created_at: string;
   store_name: string;
   store_whatsapp: string;
+  qris_image_url: string | null;
+  qris_note: string | null;
+  rating: number | null;
+  review_message: string | null;
   items: TrackedOrderItem[];
+  customer_lat: number | null;
+  customer_lng: number | null;
+  driver_lat: number | null;
+  driver_lng: number | null;
+  driver_updated_at: string | null;
 }
 
 function normalizeWaNumber(phone: string): string {
@@ -71,6 +84,12 @@ function OrderTrackingContent() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  // State Rating & Pesan
+  const [pickedRating, setPickedRating] = useState(5);
+  const [reviewMsg, setReviewMsg] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
   const fetchOrder = useCallback(
     async (silent = false) => {
       if (!silent) setRefreshing(true);
@@ -86,7 +105,7 @@ function OrderTrackingContent() {
     [invoice]
   );
 
-    useEffect(() => {
+  useEffect(() => {
     let active = true;
 
     async function loadInitial() {
@@ -100,9 +119,8 @@ function OrderTrackingContent() {
       setLoading(false);
     }
 
-    loadInitial();
+    void loadInitial();
 
-    // Cek otomatis status pesanan setiap 10 detik (aman untuk guest)
     const timer = setInterval(() => {
       void fetchOrder(true);
     }, 10000);
@@ -113,6 +131,34 @@ function OrderTrackingContent() {
     };
   }, [invoice, fetchOrder]);
 
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReviewError(null);
+    setSubmittingReview(true);
+
+    const { error } = await supabase.rpc("submit_order_review", {
+      p_invoice: invoice,
+      p_rating: pickedRating,
+      p_message: reviewMsg.trim(),
+    });
+
+    if (error) {
+      setReviewError(error.message);
+      setSubmittingReview(false);
+      return;
+    }
+
+    setOrder((prev) =>
+      prev
+        ? {
+            ...prev,
+            rating: pickedRating,
+            review_message: reviewMsg.trim() || null,
+          }
+        : prev
+    );
+    setSubmittingReview(false);
+  };
 
   if (loading) {
     return (
@@ -175,9 +221,9 @@ function OrderTrackingContent() {
         <header className="flex items-center justify-between border-b border-stone-200/70 bg-white px-4 py-3.5">
           <div className="flex items-center gap-3">
             <Link
-              href={`/${slug}`}
+              href={`/${slug}/order`}
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200"
-              aria-label="Kembali ke menu"
+              aria-label="Kembali ke daftar pesanan"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -192,7 +238,7 @@ function OrderTrackingContent() {
           </div>
           <button
             type="button"
-            onClick={() => fetchOrder(false)}
+            onClick={() => void fetchOrder(false)}
             disabled={refreshing}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             aria-label="Perbarui status"
@@ -259,30 +305,184 @@ function OrderTrackingContent() {
             )}
           </section>
 
-          {/* Kotak QRIS (jika pilih QRIS & belum bayar) */}
+          {/* Peta Pelacakan GPS Kurir Live (Khusus Delivery) */}
+          {order.order_type === "delivery" &&
+            order.driver_lat != null &&
+            order.driver_lng != null &&
+            !isCancelled && (
+              <section className="overflow-hidden rounded-2xl border border-sky-200 bg-white">
+                <div className="flex items-center justify-between bg-sky-50 px-4 py-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-sky-900">
+                    <Navigation className="h-4 w-4 text-sky-600" />
+                    Lokasi Kurir Live
+                  </div>
+                  <a
+                    href={`https://www.google.com/maps?q=${order.driver_lat},${order.driver_lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 underline"
+                  >
+                    <MapPin className="h-3 w-3" />
+                    Google Maps
+                  </a>
+                </div>
+                <iframe
+                  title="Peta Lokasi Kurir"
+                  className="h-56 w-full border-0"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${
+                    order.driver_lng - 0.008
+                  }%2C${order.driver_lat - 0.006}%2C${
+                    order.driver_lng + 0.008
+                  }%2C${order.driver_lat + 0.006}&layer=mapnik&marker=${
+                    order.driver_lat
+                  }%2C${order.driver_lng}`}
+                />
+                {order.driver_updated_at && (
+                  <p className="px-4 py-2 text-[11px] text-stone-500">
+                    Diperbarui otomatis pukul{" "}
+                    {new Date(order.driver_updated_at).toLocaleTimeString(
+                      "id-ID",
+                      {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                      }
+                    )}
+                  </p>
+                )}
+              </section>
+            )}
+
+          {/* Kotak QRIS Custom */}
           {order.payment_method === "qris" &&
             order.payment_status === "unpaid" &&
             !isCancelled && (
               <section className="rounded-2xl border border-orange-200 bg-orange-50/60 p-4 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500 text-white">
-                  <QrCode className="h-6 w-6" />
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-white">
+                  <QrCode className="h-5 w-5" />
                 </div>
-                <h2 className="mt-2.5 text-sm font-bold text-stone-900">
+                <h2 className="mt-2 text-sm font-bold text-stone-900">
                   Pembayaran QRIS / E-Wallet
                 </h2>
-                <p className="mt-1 text-xs text-stone-600">
-                  Total yang harus dibayar:{" "}
+                <p className="mt-0.5 text-xs text-stone-600">
+                  Total bayar:{" "}
                   <strong className="text-orange-700">
                     {formatRupiah(order.total_amount)}
                   </strong>
                 </p>
-                <p className="mt-2 rounded-xl bg-white p-2.5 text-[11px] text-stone-500">
-                  Integrasi QRIS otomatis (Midtrans/Xendit) akan tampil di sini.
-                  Untuk sementara, konfirmasi pembayaran lewat WhatsApp kasir di
-                  bawah.
-                </p>
+
+                {order.qris_image_url ? (
+                  <div className="mt-3 rounded-xl bg-white p-3 shadow-2xs">
+                    <img
+                      src={order.qris_image_url}
+                      alt="QRIS Toko"
+                      className="mx-auto max-h-64 w-auto rounded-lg object-contain"
+                    />
+                    {order.qris_note && (
+                      <p className="mt-2 text-xs font-semibold text-stone-700">
+                        {order.qris_note}
+                      </p>
+                    )}
+                    <a
+                      href={order.qris_image_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-orange-600 underline"
+                    >
+                      Buka gambar penuh
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                ) : (
+                  <p className="mt-2 rounded-xl bg-white p-2.5 text-[11px] text-stone-500">
+                    Toko belum mengunggah gambar QRIS. Silakan konfirmasi lewat
+                    WhatsApp kasir di bawah.
+                  </p>
+                )}
               </section>
             )}
+
+          {/* Form Rating & Pesan (Muncul saat Pesanan Selesai) */}
+          {order.order_status === "completed" && (
+            <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+              {order.rating ? (
+                <div className="text-center">
+                  <p className="text-xs font-bold text-stone-900">
+                    Terima kasih atas penilaianmu!
+                  </p>
+                  <div className="mt-2 flex justify-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={`h-6 w-6 ${
+                          star <= (order.rating ?? 0)
+                            ? "fill-amber-400 text-amber-400"
+                            : "text-stone-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  {order.review_message && (
+                    <p className="mt-2 rounded-xl bg-white p-2.5 text-xs italic text-stone-600">
+                      “{order.review_message}”
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitReview} className="space-y-3">
+                  <div className="text-center">
+                    <h2 className="text-sm font-bold text-stone-900">
+                      Bagaimana pesananmu?
+                    </h2>
+                    <p className="text-[11px] text-stone-500">
+                      Beri rating dan pesan untuk {order.store_name}
+                    </p>
+                    <div className="mt-2.5 flex justify-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setPickedRating(star)}
+                          className="transition active:scale-90"
+                          aria-label={`Beri bintang ${star}`}
+                        >
+                          <Star
+                            className={`h-7 w-7 ${
+                              star <= pickedRating
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-stone-300"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {reviewError && (
+                    <p className="text-center text-xs font-medium text-red-600">
+                      {reviewError}
+                    </p>
+                  )}
+
+                  <textarea
+                    rows={2}
+                    value={reviewMsg}
+                    onChange={(e) => setReviewMsg(e.target.value)}
+                    placeholder="Tulis pesan atau masukan untuk toko (opsional)..."
+                    className="w-full rounded-xl border border-amber-200 bg-white p-2.5 text-xs text-stone-900 outline-none focus:border-orange-500"
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="w-full rounded-xl bg-orange-500 py-2.5 text-xs font-bold text-white hover:bg-orange-600 disabled:bg-stone-300"
+                  >
+                    {submittingReview ? "Mengirim..." : "Kirim Rating & Pesan"}
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
 
           {/* Struk Digital */}
           <section className="rounded-2xl border border-stone-200/80 bg-white p-4">
@@ -351,7 +551,6 @@ function OrderTrackingContent() {
             </div>
           </section>
 
-          {/* Tombol WhatsApp & Pesan Lagi */}
           <a
             href={waUrl}
             target="_blank"

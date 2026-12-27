@@ -23,6 +23,8 @@ export interface Store {
   is_open: boolean;
   packaging_fee: number;
   created_at: string;
+  qris_image_url?: string | null;
+  qris_note?: string | null;
 }
 
 export interface Category {
@@ -86,6 +88,15 @@ export interface Order {
   payment_status: PaymentStatus;
   order_status: OrderStatus;
   created_at: string;
+  user_id?: string | null;
+  customer_lat?: number | null;
+  customer_lng?: number | null;
+  driver_lat?: number | null;
+  driver_lng?: number | null;
+  driver_updated_at?: string | null;
+  rating?: number | null;
+  review_message?: string | null;
+  reviewed_at?: string | null;
 }
 
 export interface OrderItem {

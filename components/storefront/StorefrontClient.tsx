@@ -138,9 +138,19 @@ export default function StorefrontClient({
                 </span>
               </div>
             </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-sm">
-              <UtensilsCrossed className="h-5 w-5" />
-            </div>
+            <Link
+              href={`/${store.slug}/order`}
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-sm transition hover:bg-orange-600"
+              aria-label="Keranjang & Pesanan Saya"
+            >
+             <ShoppingBag className="h-5 w-5" />
+             {totalItems > 0 && (
+               <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] font-bold text-white">
+                  {totalItems}
+               </span>
+              )}
+            </Link>
+
           </div>
 
           {!store.is_open && (

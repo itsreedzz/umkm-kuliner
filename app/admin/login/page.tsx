@@ -130,6 +130,21 @@ export default function AdminLoginPage() {
               </>
             )}
           </button>
+          
+          <button
+            type="button"
+            onClick={() =>
+              supabase.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                  redirectTo: `${window.location.origin}/admin/orders`,
+                },
+              })
+            }
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            Masuk dengan Google
+          </button>
         </form>
       </div>
     </div>

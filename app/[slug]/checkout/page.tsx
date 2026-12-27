@@ -12,6 +12,8 @@ import {
   MessageCircle,
   Loader2,
   AlertCircle,
+  MapPin,
+  Navigation,
 } from "lucide-react";
 import {
   supabase,
@@ -21,6 +23,7 @@ import {
   type PaymentMethod,
 } from "@/lib/supabase";
 import { useCartStore } from "@/store/useCartStore";
+import { saveInvoiceToHistory } from "@/lib/orderHistory";
 
 function generateInvoiceNumber(): string {
   const now = new Date();
@@ -59,6 +62,9 @@ function CheckoutContent() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [orderType, setOrderType] = useState<OrderType>("dine_in");
   const [tableOrAddress, setTableOrAddress] = useState("");
+  const [customerLat, setCustomerLat] = useState<number | null>(null);
+  const [customerLng, setCustomerLng] = useState<number | null>(null);
+  const [locating, setLocating] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash_wa");
 
   const [submitting, setSubmitting] = useState(false);
@@ -94,6 +100,27 @@ function CheckoutContent() {
     orderType === "dine_in" ? 0 : (store?.packaging_fee ?? 0);
   const totalAmount = subtotal + extraFee;
 
+  const handlePickLocation = () => {
+    if (!navigator.geolocation) {
+      setErrorMsg("Browser tidak mendukung fitur GPS.");
+      return;
+    }
+    setLocating(true);
+    setErrorMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCustomerLat(pos.coords.latitude);
+        setCustomerLng(pos.coords.longitude);
+        setLocating(false);
+      },
+      () => {
+        setErrorMsg("Gagal mengambil lokasi. Pastikan izin GPS browser diaktifkan.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -124,12 +151,14 @@ function CheckoutContent() {
     try {
       const invoiceNumber = generateInvoiceNumber();
       const orderId = crypto.randomUUID();
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
 
       // 1. Simpan header pesanan ke tabel orders (tanpa .select agar RLS tetap aman)
       const { error: orderError } = await supabase
         .from("orders")
         .insert({
           id: orderId,
+          user_id: currentUser?.id ?? null,
           store_id: store.id,
           invoice_number: invoiceNumber,
           customer_name: customerName.trim(),
@@ -142,6 +171,8 @@ function CheckoutContent() {
           payment_method: paymentMethod,
           payment_status: "unpaid",
           order_status: "pending",
+          customer_lat: orderType === "delivery" ? customerLat : null,
+          customer_lng: orderType === "delivery" ? customerLng : null,
         });
 
       if (orderError) {
@@ -217,6 +248,7 @@ function CheckoutContent() {
       }
 
       // 4. Bersihkan keranjang & pindah ke halaman lacak pesanan
+      saveInvoiceToHistory(invoiceNumber);
       clearCart();
       router.push(`/${slug}/order/${invoiceNumber}`);
     } catch (err) {
@@ -415,6 +447,27 @@ function CheckoutContent() {
                 }
                 className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm text-stone-900 outline-none focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20"
               />
+            {orderType === "delivery" && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  disabled={locating}
+                  onClick={handlePickLocation}
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-bold transition ${
+                    customerLat !== null
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                      : "border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100"
+                  } ${locating ? "cursor-not-allowed opacity-70" : ""}`}
+                >
+                  <MapPin className="h-4 w-4" />
+                  {locating
+                    ? "Mencari titik GPS..."
+                    : customerLat !== null
+                      ? `Lokasi GPS tersimpan (${customerLat.toFixed(4)}, ${customerLng?.toFixed(4)})`
+                      : "Pakai Lokasi GPS Saat Ini (Opsional)"}
+                </button>
+              </div>
+            )}
             </div>
           </section>
 

@@ -12,6 +12,8 @@ import {
   ShoppingBag,
   CheckCircle2,
   Save,
+  QrCode,
+  Star,
 } from "lucide-react";
 import {
   supabase,
@@ -32,10 +34,12 @@ export default function AdminReportsPage() {
   const [loading, setLoading] = useState(true);
   const [todayStr, setTodayStr] = useState("");
 
-  // Pengaturan Toko
+  // Pengaturan Toko & QRIS Custom
   const [storeName, setStoreName] = useState("");
   const [waNumber, setWaNumber] = useState("");
   const [packagingFee, setPackagingFee] = useState("0");
+  const [qrisImageUrl, setQrisImageUrl] = useState("");
+  const [qrisNote, setQrisNote] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
@@ -61,7 +65,6 @@ export default function AdminReportsPage() {
 
       if (!active) return;
       if (!storeData) {
-        setTodayStr(new Date().toDateString());
         setLoading(false);
         return;
       }
@@ -71,6 +74,8 @@ export default function AdminReportsPage() {
       setStoreName(s.name);
       setWaNumber(s.whatsapp_number);
       setPackagingFee(String(s.packaging_fee));
+      setQrisImageUrl(s.qris_image_url ?? "");
+      setQrisNote(s.qris_note ?? "");
 
       const { data: orderData } = await supabase
         .from("orders")
@@ -80,6 +85,7 @@ export default function AdminReportsPage() {
 
       if (!active) return;
       setOrders((orderData as OrderWithItems[]) ?? []);
+      setTodayStr(new Date().toDateString());
       setLoading(false);
     }
 
@@ -92,10 +98,10 @@ export default function AdminReportsPage() {
   const stats = useMemo(() => {
     const validOrders = orders.filter((o) => o.order_status !== "cancelled");
     const todayOrders = todayStr
-  ? validOrders.filter(
-      (o) => new Date(o.created_at).toDateString() === todayStr
-    )
-  : [];
+      ? validOrders.filter(
+          (o) => new Date(o.created_at).toDateString() === todayStr
+        )
+      : [];
 
     const todayRevenue = todayOrders.reduce((s, o) => s + o.total_amount, 0);
     const todayPaidRevenue = todayOrders
@@ -120,12 +126,21 @@ export default function AdminReportsPage() {
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 5);
 
+    const reviews = orders.filter(
+      (o) => typeof o.rating === "number" && o.rating >= 1
+    );
+    const avgRating =
+      reviews.length > 0
+        ? reviews.reduce((s, r) => s + (r.rating ?? 0), 0) / reviews.length
+        : 0;
+
     return {
       todayCount: todayOrders.length,
       todayRevenue,
       todayPaidRevenue,
-      totalCount: validOrders.length,
       topItems,
+      reviews,
+      avgRating,
     };
   }, [orders, todayStr]);
 
@@ -137,22 +152,21 @@ export default function AdminReportsPage() {
     setSavedNotice(false);
     const fee = Math.max(0, Math.round(Number(packagingFee) || 0));
 
+    const payload = {
+      name: storeName.trim(),
+      whatsapp_number: waNumber.trim(),
+      packaging_fee: fee,
+      qris_image_url: qrisImageUrl.trim() || null,
+      qris_note: qrisNote.trim() || null,
+    };
+
     const { error } = await supabase
       .from("stores")
-      .update({
-        name: storeName.trim(),
-        whatsapp_number: waNumber.trim(),
-        packaging_fee: fee,
-      })
+      .update(payload)
       .eq("id", store.id);
 
     if (!error) {
-      setStore({
-        ...store,
-        name: storeName.trim(),
-        whatsapp_number: waNumber.trim(),
-        packaging_fee: fee,
-      });
+      setStore({ ...store, ...payload });
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 3000);
     }
@@ -172,7 +186,7 @@ export default function AdminReportsPage() {
       <div className="mx-auto min-h-screen max-w-[430px] bg-stone-50 pb-24 shadow-sm">
         <header className="border-b border-stone-200/80 bg-white px-4 py-4">
           <h1 className="text-base font-bold text-stone-900">
-            Rekap & Pengaturan Toko
+            Rekap, Ulasan & Pengaturan
           </h1>
           <p className="text-xs text-stone-500">{store?.name}</p>
         </header>
@@ -242,19 +256,66 @@ export default function AdminReportsPage() {
             )}
           </section>
 
-          {/* Form Pengaturan Toko */}
+          {/* Rating & Pesan Pelanggan */}
+          <section className="rounded-2xl border border-stone-200/80 bg-white p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-stone-900">
+                Ulasan Pelanggan
+              </h2>
+              {stats.reviews.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  {stats.avgRating.toFixed(1)} ({stats.reviews.length})
+                </span>
+              )}
+            </div>
+            {stats.reviews.length === 0 ? (
+              <p className="mt-2 text-xs text-stone-400">
+                Belum ada rating dari pelanggan.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {stats.reviews.slice(0, 5).map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-xl bg-stone-50 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-stone-900">
+                        {rev.customer_name}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 font-bold text-amber-600">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {rev.rating}/5
+                      </span>
+                    </div>
+                    {rev.review_message && (
+                      <p className="mt-1 text-stone-600">
+                        “{rev.review_message}”
+                      </p>
+                    )}
+                    <p className="mt-1 text-[10px] text-stone-400">
+                      {rev.invoice_number}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Form Pengaturan Toko & QRIS Custom */}
           <form
             onSubmit={handleSaveSettings}
             className="space-y-3 rounded-2xl border border-stone-200/80 bg-white p-4"
           >
             <h2 className="text-sm font-bold text-stone-900">
-              Pengaturan Toko
+              Pengaturan Toko & QRIS Custom
             </h2>
 
             {savedNotice && (
               <div className="flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
-                Pengaturan berhasil disimpan!
+                Pengaturan & QRIS berhasil disimpan!
               </div>
             )}
 
@@ -295,6 +356,50 @@ export default function AdminReportsPage() {
                 onChange={(e) => setPackagingFee(e.target.value)}
                 className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm outline-none focus:border-orange-500 focus:bg-white"
               />
+            </div>
+
+            {/* QRIS Custom */}
+            <div className="space-y-2.5 border-t border-stone-100 pt-3">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-stone-800">
+                <QrCode className="h-4 w-4 text-orange-500" />
+                QRIS Custom (Bank / E-Wallet)
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-stone-500">
+                  Link Gambar QRIS (PNG/JPG publik)
+                </label>
+                <input
+                  type="url"
+                  value={qrisImageUrl}
+                  onChange={(e) => setQrisImageUrl(e.target.value)}
+                  placeholder="https://.../qris-warung.png"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-medium text-stone-500">
+                  Keterangan Merchant / Bank / E-Wallet
+                </label>
+                <input
+                  type="text"
+                  value={qrisNote}
+                  onChange={(e) => setQrisNote(e.target.value)}
+                  placeholder="a.n. Warung Makan Berkah — BCA / GoPay / Dana"
+                  className="h-10 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-xs outline-none focus:border-orange-500 focus:bg-white"
+                />
+              </div>
+              {qrisImageUrl && (
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-center">
+                  <p className="mb-2 text-[10px] font-semibold text-stone-500">
+                    Pratinjau QRIS
+                  </p>
+                  <img
+                    src={qrisImageUrl}
+                    alt="Pratinjau QRIS Toko"
+                    className="mx-auto max-h-48 rounded-lg bg-white object-contain p-1"
+                  />
+                </div>
+              )}
             </div>
 
             <button
