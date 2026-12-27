@@ -111,21 +111,22 @@ export default function AdminReportsPage() {
   }, [router]);
 
   const stats = useMemo(() => {
-    const validOrders = orders.filter((o) => o.order_status !== "cancelled");
-    const todayOrders = todayKey
-      ? validOrders.filter((o) => o.created_at.slice(0, 10) === todayKey)
-      : validOrders;
+    // Hanya hitung pesanan yang SUDAH LUNAS dan SUDAH SELESAI
+    const confirmedOrders = orders.filter(
+      (o) => o.payment_status === "paid" && o.order_status === "completed"
+    );
+    const todayConfirmed = todayKey
+      ? confirmedOrders.filter((o) => o.created_at.slice(0, 10) === todayKey)
+      : confirmedOrders;
 
-    const omzetToday = todayOrders.reduce(
+    const omzetToday = todayConfirmed.reduce(
       (sum, o) => sum + (o.total_amount ?? 0),
       0
     );
-    const paidToday = todayOrders
-      .filter((o) => o.payment_status === "paid")
-      .reduce((sum, o) => sum + (o.total_amount ?? 0), 0);
+    const paidToday = omzetToday;
 
     const menuMap = new Map<string, { qty: number; revenue: number }>();
-    for (const o of validOrders) {
+    for (const o of confirmedOrders) {
       for (const item of o.order_items ?? []) {
         const prev = menuMap.get(item.product_name) ?? { qty: 0, revenue: 0 };
         menuMap.set(item.product_name, {
@@ -149,7 +150,7 @@ export default function AdminReportsPage() {
 
     return {
       totalOrders: orders.length,
-      todayCount: todayOrders.length,
+      todayCount: todayConfirmed.length,
       omzetToday,
       paidToday,
       topMenu,
