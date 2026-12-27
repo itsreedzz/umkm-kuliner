@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Redz",
     description:
       "Aplikasi pesan makanan dan minuman cepat untuk Warung Makan Redz.",
-    start_url: "/warung-makan-Redz",
+    start_url: "/warung-makan-redz",
     display: "standalone",
     background_color: "#fafaf9",
     theme_color: "#dc2626",
