@@ -2,11 +2,11 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Warung Makan Berkah — Pesan Online",
-    short_name: "Berkah",
+    name: "Warung Makan Redz — Pesan Online",
+    short_name: "Redz",
     description:
-      "Aplikasi pesan makanan dan minuman cepat untuk Warung Makan Berkah.",
-    start_url: "/warung-makan-berkah",
+      "Aplikasi pesan makanan dan minuman cepat untuk Warung Makan Redz.",
+    start_url: "/warung-makan-Redz",
     display: "standalone",
     background_color: "#fafaf9",
     theme_color: "#dc2626",

@@ -10,7 +10,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Warung Makan Berkah — Pesan Online",
+  title: "Warung Makan Redz — Pesan Online",
   description:
     "Pesan makanan dan minuman favoritmu dengan cepat, praktis, dan tanpa ribet.",
 };
