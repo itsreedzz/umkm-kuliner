@@ -7,7 +7,7 @@
 
 <p>
   <a href="https://warmak-redz.vercel.app/warung-makan-redz">
-    <img src="https://img.shields.io/badge/Live_Demo-umkm--kuliner--itsreedzz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"/>
+    <img src="https://img.shields.io/badge/Live_Demo-warmak--redz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"/>
   </a>
 </p>
 
