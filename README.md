@@ -6,7 +6,7 @@
 **Mobile-first food ordering web app & real-time admin dashboard for culinary UMKM.**
 
 <p>
-  <a href="https://umkm-kuliner-itsreedzz.vercel.app">
+  <a href="https://warmak-redz.vercel.app/warung-makan-redz">
     <img src="https://img.shields.io/badge/Live_Demo-umkm--kuliner--itsreedzz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"/>
   </a>
 </p>
