@@ -1,9 +1,15 @@
 <div align="center">
 
-# 🍽️ Warung Makan Redz — UMKM Kuliner PWA
+<img src="./public/icon.png" alt="Warung Makan Redz Logo" width="110" />
+
+# Warung Makan Redz — UMKM Kuliner PWA
 **Mobile-first food ordering web app & real-time admin dashboard for culinary UMKM.**
 
-[[https://img.shields.io/badge/Live_Demo-umkm--kuliner--itsreedzz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white]](https://umkm-kuliner-itsreedzz.vercel.app)
+<p>
+  <a href="https://umkm-kuliner-itsreedzz.vercel.app">
+    <img src="https://img.shields.io/badge/Live_Demo-umkm--kuliner--itsreedzz.vercel.app-FF3B3B?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo"/>
+  </a>
+</p>
 
 <p>
   <img src="https://img.shields.io/badge/Next.js-111111?style=for-the-badge&logo=nextdotjs&logoColor=FF3B3B" alt="Next.js"/>
