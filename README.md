@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Tailwind_CSS-111111?style=for-the-badge&logo=tailwindcss&logoColor=FF3B3B" alt="Tailwind CSS"/>
   <img src="https://img.shields.io/badge/Supabase-111111?style=for-the-badge&logo=supabase&logoColor=FF3B3B" alt="Supabase"/>
   <img src="https://img.shields.io/badge/PostgreSQL-111111?style=for-the-badge&logo=postgresql&logoColor=FF3B3B" alt="PostgreSQL"/>
+  <img src="https://img.shields.io/badge/PWA-111111?style=for-the-badge&logo=pwa&logoColor=FF3B3B" alt="PWA"/>
 </p>
 
 </div>
@@ -26,7 +27,7 @@
 ## ✨ Features
 
 ### Customer Side (`/[slug]`)
-- **Mobile-First PWA Storefront** with sticky store header, `Open!!` / `Close!!` status badge, logo, and bottom navigation (`Daftar Menu`, `Pesanan`, `Profile`).
+- **Mobile-First PWA Storefront** with sticky store header, `Open!!` / `Close!!` status badge, logo, safe-area support (`viewportFit: "cover"`), and bottom navigation (`Daftar Menu`, `Pesanan`, `Profile`).
 - **Menu Discovery** with live search, category filter tabs, and scrollable *Menu Terlaris* carousel.
 - **Variants & Persistent Cart** via bottom sheet drawer powered by **Zustand + LocalStorage**.
 - **Google Auth Gate at Checkout** — requires login before placing an order while keeping the cart intact, plus auto-filling the customer name.
@@ -39,6 +40,12 @@
 - **Menu Management (`/admin/menu`)** for managing products, categories, pricing, availability, and images stored on Supabase Storage.
 - **Reports & Settings (`/admin/reports`)** showing accurate daily revenue and top-selling items (strictly counting **`paid`** + **`completed`** orders), customer reviews, and QRIS Custom settings.
 - **Automated Excel Recap & Reset (`/admin/history`)** — atomically archives orders, menu summary, and reviews via PostgreSQL RPC into `daily_recaps`, downloads a 4-sheet `.xlsx` report automatically, and resets active order tables while keeping store, menu, and QRIS intact.
+
+### PWA & Observability
+- **Installable PWA Experience** — enhanced `app/manifest.ts` with app `id`, `scope`, Indonesian locale (`lang: "id"`), app shortcuts (*Lihat Menu* & *Pesanan Saya*), Android `maskable` icon (`public/icon-maskable-512.png`), and iOS `app/apple-icon.png`.
+- **Real-Time-Safe Service Worker & Offline Fallback** — `public/sw.js` (registered in production via `components/SwRegister.tsx`) uses **Network-First** navigation with a branded `/offline` fallback (reassuring customers their cart stays saved in `LocalStorage`), **Cache-First** for `/_next/static/` & icons, and bypasses `/api/` plus external origins (Supabase, OpenStreetMap, Nominatim).
+- **Health Check & Structured Logging** — `GET /api/health` returns `200 ok` / `503 degraded` (`Cache-Control: no-store`, `X-Request-Id`) without exposing env values, backed by `lib/logger.ts` for single-line JSON logs.
+- **Error Boundaries & Vercel Telemetry** — custom `app/error.tsx` and `app/global-error.tsx` with `digest` reference and retry button, plus `@vercel/analytics` and `@vercel/speed-insights`.
 
 ---
 
@@ -56,6 +63,44 @@
 | `/admin/menu` | Product & category management |
 | `/admin/reports` | Revenue analytics, reviews, QRIS config & Excel reset |
 | `/admin/history` | Daily recap archives with one-click `.xlsx` re-download |
+| `/offline` | Branded offline fallback page served by the Service Worker |
+| `/api/health` | Readiness health check endpoint (`200 ok` / `503 degraded`) |
+
+---
+
+## 📂 Key Project Structure
+
+```text
+umkm-kuliner/
+├── app/
+│   ├── [slug]/                  # Customer storefront, checkout, orders & profile
+│   ├── admin/                   # Admin dashboard (login, orders, menu, reports, history)
+│   ├── api/health/route.ts      # Readiness health check endpoint
+│   ├── offline/page.tsx         # Offline fallback page
+│   ├── apple-icon.png           # iOS Add to Home Screen icon (180x180)
+│   ├── error.tsx                # Route-level error boundary
+│   ├── global-error.tsx         # Root global error boundary
+│   ├── globals.css              # Tailwind CSS v4 styles
+│   ├── icon.png                 # App icon
+│   ├── layout.tsx               # Root layout, fonts, PWA metadata, SW & Vercel telemetry
+│   ├── manifest.ts              # Web app manifest with maskable icon & shortcuts
+│   └── page.tsx                 # Root entry page
+├── components/
+│   └── SwRegister.tsx           # Production-only Service Worker registration
+├── lib/
+│   ├── exportRecapExcel.ts      # Automated 4-sheet Excel (.xlsx) generator
+│   ├── logger.ts                # Structured JSON logger & X-Request-Id helper
+│   ├── orderHistory.ts          # Order history helpers
+│   ├── supabase.ts              # Supabase client configuration
+│   └── utils.ts                 # Shared utility helpers
+├── public/
+│   ├── icon.png
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   ├── icon-maskable-512.png    # Android maskable PWA icon
+│   └── sw.js                    # Service Worker (Network-First + /offline fallback)
+└── next.config.ts               # Next.js config & /sw.js cache-control headers
+```
 
 ---
 
@@ -64,6 +109,8 @@
 - **Styling & UI:** Tailwind CSS v4, shadcn/ui, Lucide Icons, Plus Jakarta Sans
 - **State Management:** Zustand (persisted to LocalStorage)
 - **Backend & Database:** Supabase (PostgreSQL, Auth, Storage, Realtime, RLS & RPC)
+- **PWA:** Native Next.js Manifest, App Shortcuts, Maskable/Apple Icons & Service Worker
+- **Observability:** Structured JSON Logger, `/api/health`, Error Boundaries, Vercel Analytics & Speed Insights
 - **Excel Export:** SheetJS (`xlsx`)
 - **Maps & Geocoding:** OpenStreetMap & Nominatim
 - **Deployment:** Vercel
@@ -96,6 +143,13 @@
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+5. **Verify production build & PWA locally**
+   ```bash
+   npm run lint && npm run build
+   npm run start
+   ```
+   > Check `http://localhost:3000/api/health` for `{ "status": "ok" }`, and inspect **DevTools → Application** for the manifest, shortcuts, and active `sw.js`.
+
 ---
 
 ## 📦 Database Overview (Supabase PostgreSQL)
@@ -107,5 +161,12 @@
 
 ---
 
+## ☁️ Deployment (Vercel)
+1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in **Settings → Environment Variables**.
+2. Enable **Analytics** and **Speed Insights** from the respective tabs in the Vercel dashboard.
+3. After deploying, verify `/api/health` returns `200 OK` with `"status": "ok"` and header `X-Request-Id`.
+
+---
+
 ## 👤 Author
-Built by **Redz** ([@itsreedzz](https://github.com/itsreedzz)) — [Live App](https://umkm-kuliner-itsreedzz.vercel.app)
+Built by **Redz** ([@itsreedzz](https://github.com/itsreedzz)) — [Live App](https://warmak-redz.vercel.app/warung-makan-redz)
